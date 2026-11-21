@@ -1,20 +1,41 @@
-import argparse, json, pathlib, re
+import argparse, json, os, pathlib, re, urllib.request
+from urllib.parse import urlparse
 DOMAINS=("engineering","software","research","business","productivity")
 DATA=pathlib.Path(__file__).parent/"data"/"tasks.json"
-def solve(task, provider="mock"):
-    if provider!="mock": raise ValueError("Only deterministic mock mode is configured; no live LLM is enabled")
-    return "MOCK: "+task
-def verify(output, case):
+PROMPTS={"baseline":"Answer accurately and concisely.","structured":"Solve carefully; check calculations, edge cases and evidence. Never invent citations. Provide a concise answer."}
+def solve(task,provider="mock",prompt="baseline"):
+    if prompt not in PROMPTS: raise ValueError("Unknown prompt")
+    if provider=="mock": return "MOCK: "+task
+    if provider!="openai-compatible": raise ValueError("Unknown provider")
+    url=os.getenv("LLM_BASE_URL","").rstrip("/")
+    model=os.getenv("LLM_MODEL","")
+    key=os.getenv("LLM_API_KEY","")
+    parsed=urlparse(url)
+    if not all((url,model,key)): raise ValueError("Set LLM_BASE_URL, LLM_MODEL, LLM_API_KEY")
+    if parsed.scheme!="https" or not parsed.netloc or parsed.username or parsed.password or parsed.query or parsed.fragment: raise ValueError("HTTPS endpoint required")
+    payload=json.dumps({"model":model,"temperature":0,"messages":[{"role":"system","content":PROMPTS[prompt]},{"role":"user","content":task}]}).encode()
+    req=urllib.request.Request(url+"/chat/completions",data=payload,headers={"Content-Type":"application/json","Authorization":"Bearer "+key},method="POST")
+    with urllib.request.urlopen(req,timeout=45) as response: result=json.load(response)
+    return result["choices"][0]["message"]["content"]
+def verify(output,case):
+    """Exact-term proxy, not semantic correctness."""
     return float(all(re.search(re.escape(term),output,re.I) for term in case["must_contain"]))
-def evaluate(domain, split="dev"):
+def evaluate(domain,split="dev",provider="mock",prompt="baseline"):
     tasks=json.loads(DATA.read_text())
-    cases=[{"id":c["id"],"score":verify(solve(c["input"]),c)} for c in tasks if c["domain"]==domain and c["split"]==split]
-    return {"domain":domain,"split":split,"provider":"mock","mean_score":sum(x["score"] for x in cases)/len(cases) if cases else 0,"cases":cases}
+    cases=[{"id":c["id"],"score":verify(output:=solve(c["input"],provider,prompt),c),"output":output} for c in tasks if c["domain"]==domain and c["split"]==split]
+    return {"domain":domain,"split":split,"provider":provider,"prompt":prompt,"mean_score":sum(c["score"] for c in cases)/len(cases) if cases else 0.0,"cases":cases}
+def improve(domain,provider="mock"):
+    """Select on dev, report held-out test. No model-weight training."""
+    dev={p:evaluate(domain,"dev",provider,p) for p in PROMPTS}
+    selected=max(PROMPTS,key=lambda p:dev[p]["mean_score"])
+    test=evaluate(domain,"test",provider,selected)
+    return {"domain":domain,"provider":provider,"selected_prompt":selected,"dev_scores":{p:r["mean_score"] for p,r in dev.items()},"test_score":test["mean_score"],"test_cases":test["cases"]}
 def main():
-    p=argparse.ArgumentParser()
-    sub=p.add_subparsers(dest="cmd",required=True)
-    e=sub.add_parser("eval");e.add_argument("--domain",choices=DOMAINS,required=True);e.add_argument("--split",choices=("train","dev","test"),default="dev")
-    r=sub.add_parser("run");r.add_argument("task");r.add_argument("--domain",choices=DOMAINS,required=True)
+    p=argparse.ArgumentParser();sub=p.add_subparsers(dest="cmd",required=True)
+    e=sub.add_parser("eval");e.add_argument("--domain",choices=DOMAINS,required=True);e.add_argument("--split",choices=("train","dev","test"),default="dev");e.add_argument("--provider",choices=("mock","openai-compatible"),default="mock");e.add_argument("--prompt",choices=tuple(PROMPTS),default="baseline")
+    r=sub.add_parser("run");r.add_argument("task");r.add_argument("--domain",choices=DOMAINS,required=True);r.add_argument("--provider",choices=("mock","openai-compatible"),default="mock")
+    i=sub.add_parser("improve");i.add_argument("--domain",choices=DOMAINS,required=True);i.add_argument("--provider",choices=("mock","openai-compatible"),default="mock")
     a=p.parse_args()
-    print(json.dumps(evaluate(a.domain,a.split) if a.cmd=="eval" else {"domain":a.domain,"output":solve(a.task)},indent=2))
+    result=evaluate(a.domain,a.split,a.provider,a.prompt) if a.cmd=="eval" else improve(a.domain,a.provider) if a.cmd=="improve" else {"domain":a.domain,"output":solve(a.task,a.provider)}
+    print(json.dumps(result,indent=2))
 if __name__=="__main__": main()
