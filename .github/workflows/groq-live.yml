@@ -54,7 +54,32 @@ jobs:
                   with urllib.request.urlopen(request, timeout=30) as response:
                       print(f"{label}: HTTP {response.status}")
               except urllib.error.HTTPError as error:
-                  print(f"::error::{label}: HTTP {error.code}")
+                  # Do not print raw provider bodies: they can contain sensitive data.
+                  raw = error.read(4096)
+                  try:
+                      details = json.loads(raw)
+                      info = details.get("error", {})
+                      if not isinstance(info, dict):
+                          info = {}
+                  except (ValueError, UnicodeDecodeError):
+                      info = {}
+                  # Only emit known-safe provider code/type values.
+                  import re
+                  for field in ("code", "type"):
+                      value = info.get(field)
+                      if isinstance(value, str) and re.fullmatch(r"[a-zA-Z0-9_.-]{1,80}", value):
+                          print(f"{label} {field}: {value}")
+                  # Classify the message locally, without printing untrusted text.
+                  message = str(info.get("message", "")).lower()
+                  categories = {
+                      "region restriction": ("region", "country", "geograph", "location"),
+                      "permission restriction": ("permission", "forbidden", "not allowed", "access denied"),
+                      "organization restriction": ("organization", "project", "blocked"),
+                      "authentication problem": ("invalid api key", "api key", "authentication", "unauthorized"),
+                      "rate limit": ("rate limit", "quota", "capacity"),
+                  }
+                  matches = [name for name, words in categories.items() if any(w in message for w in words)]
+                  print(f"::error::{label}: HTTP {error.code}; category: {', '.join(matches) if matches else 'unknown'}")
               except Exception as error:
                   print(f"::error::{label}: {type(error).__name__}")
           PY
