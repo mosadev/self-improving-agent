@@ -1,0 +1,152 @@
+[
+  {
+    "id": "engineering-train",
+    "domain": "engineering",
+    "split": "train",
+    "input": "Check whether 20.05 mm meets a 20 +/- 0.1 mm tolerance",
+    "must_contain": [
+      "PASS",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-dev",
+    "domain": "engineering",
+    "split": "dev",
+    "input": "Check whether 20.05 mm meets a 20 +/- 0.1 mm tolerance",
+    "must_contain": [
+      "PASS",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test",
+    "domain": "engineering",
+    "split": "test",
+    "input": "Check whether 20.05 mm meets a 20 +/- 0.1 mm tolerance",
+    "must_contain": [
+      "PASS",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "software-train",
+    "domain": "software",
+    "split": "train",
+    "input": "Explain how to avoid division by zero in Python",
+    "must_contain": [
+      "zero",
+      "guard"
+    ]
+  },
+  {
+    "id": "software-dev",
+    "domain": "software",
+    "split": "dev",
+    "input": "Explain how to avoid division by zero in Python",
+    "must_contain": [
+      "zero",
+      "guard"
+    ]
+  },
+  {
+    "id": "software-test",
+    "domain": "software",
+    "split": "test",
+    "input": "Explain how to avoid division by zero in Python",
+    "must_contain": [
+      "zero",
+      "guard"
+    ]
+  },
+  {
+    "id": "research-train",
+    "domain": "research",
+    "split": "train",
+    "input": "Cite evidence for the requirement using document references",
+    "must_contain": [
+      "citation",
+      "source"
+    ]
+  },
+  {
+    "id": "research-dev",
+    "domain": "research",
+    "split": "dev",
+    "input": "Cite evidence for the requirement using document references",
+    "must_contain": [
+      "citation",
+      "source"
+    ]
+  },
+  {
+    "id": "research-test",
+    "domain": "research",
+    "split": "test",
+    "input": "Cite evidence for the requirement using document references",
+    "must_contain": [
+      "citation",
+      "source"
+    ]
+  },
+  {
+    "id": "business-train",
+    "domain": "business",
+    "split": "train",
+    "input": "Calculate budget variance when actual is 110 and budget is 100",
+    "must_contain": [
+      "variance",
+      "10"
+    ]
+  },
+  {
+    "id": "business-dev",
+    "domain": "business",
+    "split": "dev",
+    "input": "Calculate budget variance when actual is 110 and budget is 100",
+    "must_contain": [
+      "variance",
+      "10"
+    ]
+  },
+  {
+    "id": "business-test",
+    "domain": "business",
+    "split": "test",
+    "input": "Calculate budget variance when actual is 110 and budget is 100",
+    "must_contain": [
+      "variance",
+      "10"
+    ]
+  },
+  {
+    "id": "productivity-train",
+    "domain": "productivity",
+    "split": "train",
+    "input": "Prioritize tasks with urgency, impact, and dependencies",
+    "must_contain": [
+      "priority",
+      "dependency"
+    ]
+  },
+  {
+    "id": "productivity-dev",
+    "domain": "productivity",
+    "split": "dev",
+    "input": "Prioritize tasks with urgency, impact, and dependencies",
+    "must_contain": [
+      "priority",
+      "dependency"
+    ]
+  },
+  {
+    "id": "productivity-test",
+    "domain": "productivity",
+    "split": "test",
+    "input": "Prioritize tasks with urgency, impact, and dependencies",
+    "must_contain": [
+      "priority",
+      "dependency"
+    ]
+  }
+]
