@@ -18,16 +18,16 @@ jobs:
           python-version: '3.11'
       - name: Unit tests
         run: python -m unittest discover -s tests -v
-      - name: Mock benchmark and JSON results
+      - name: Evaluate prompt candidates and held-out test (mock)
         run: |
           mkdir -p results
           for domain in engineering software research business productivity; do
-            python main.py eval --domain "$domain" --split dev > "results/${domain}_dev.json"
+            python main.py improve --domain "$domain" --provider mock > "results/${domain}_improvement.json"
           done
           python - <<'PY'
           import json, pathlib
-          results = [json.loads(p.read_text()) for p in sorted(pathlib.Path('results').glob('*.json'))]
-          pathlib.Path('results/summary.json').write_text(json.dumps({'provider':'mock','cases':sum(len(r['cases']) for r in results),'macro_mean_score':sum(r['mean_score'] for r in results)/len(results),'domains':{r['domain']:r['mean_score'] for r in results}}, indent=2))
+          results = [json.loads(p.read_text()) for p in sorted(pathlib.Path('results').glob('*_improvement.json'))]
+          pathlib.Path('results/summary.json').write_text(json.dumps({'provider':'mock','mean_heldout_test_score':sum(r['test_score'] for r in results)/len(results),'domains':{r['domain']:{'selected_prompt':r['selected_prompt'],'dev_scores':r['dev_scores'],'test_score':r['test_score']} for r in results},'warning':'Mock keyword proxy; not real model capability'}, indent=2))
           print(pathlib.Path('results/summary.json').read_text())
           PY
       - uses: actions/upload-artifact@v4
