@@ -1,15 +1,32 @@
-# Multi-domain agent cloud benchmark (smoke test)
+# Self-improving agent benchmark (experimental)
 
-Five domain fixtures, 15 toy tasks, seven Python unit tests, and a GitHub Actions workflow. Runs without API keys or paid services.
+This repository contains a reproducible, five-domain Python harness with two prompt candidates, a dev-set selection step, and a held-out test report. The default GitHub Actions workflow is free of API keys and uses a **mock** provider. Mock scores are **not AI performance measurements**.
 
-Run locally:
+## Local tests
 ```bash
 python -m unittest discover -s tests -v
-python main.py eval --domain engineering --split dev
+python main.py improve --domain engineering --provider mock
 ```
 
-GitHub Actions runs on push, manually, and every Monday. Open **Actions > Agent benchmark** and download the `benchmark-results` artifact.
+## Optional real-model inference
+Use an OpenAI-compatible **HTTPS** chat completions endpoint. Configure these environment variables locally, or use GitHub Actions secrets if creating a separate opt-in live evaluation workflow:
+- `LLM_BASE_URL`: API root ending in `/v1` (without `/chat/completions`)
+- `LLM_MODEL`: model identifier
+- `LLM_API_KEY`: provider API key
 
-**Scope:** This is a compact, reproducible cloud smoke-test harness, not the full v0.2 agent. The mock provider echoes task text and cannot reason, use tools, learn, or improve. Keyword verifiers and one dev example per domain cannot establish real-world performance. No API key is needed and no live inference is performed.
+Then run:
+```bash
+python main.py eval --domain engineering --split dev --provider openai-compatible
+python main.py improve --domain engineering --provider openai-compatible
+```
 
-Inspired by Stanford CS329A: https://cs329a.stanford.edu/
+**Security:** Never commit API keys. The live provider may incur charges. This repository's scheduled GitHub Actions workflow never invokes it.
+
+## Methodology and limitations
+- Two fixed prompts are evaluated on the dev split. The higher-scoring candidate is selected, with ties favoring the baseline.
+- The selected prompt is evaluated once on the test split; the test score is not used for selection.
+- The task fixtures are small and keyword-based. They are not robust semantic verifiers. Training/dev/test examples are distinct but still too similar for defensible generalization claims.
+- No model fine-tuning, weight updates, autonomous code modification, or guarantee of performance improvement is implemented.
+- Expand task diversity, add domain-specific executable verifiers and source-grounded research evaluation, and establish statistical confidence before claiming self-improvement.
+
+Workflow: [Agent benchmark](https://github.com/mosadev/self-improving-agent/actions/workflows/benchmark.yml).
