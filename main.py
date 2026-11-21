@@ -1,4 +1,4 @@
-import argparse, json, os, pathlib, re, urllib.request
+import argparse, json, os, pathlib, re, urllib.request, urllib.error
 from urllib.parse import urlparse
 DOMAINS=("engineering","software","research","business","productivity")
 DATA=pathlib.Path(__file__).parent/"data"/"tasks.json"
@@ -15,7 +15,11 @@ def solve(task,provider="mock",prompt="baseline"):
     if parsed.scheme!="https" or not parsed.netloc or parsed.username or parsed.password or parsed.query or parsed.fragment: raise ValueError("HTTPS endpoint required")
     payload=json.dumps({"model":model,"temperature":0,"messages":[{"role":"system","content":PROMPTS[prompt]},{"role":"user","content":task}]}).encode()
     req=urllib.request.Request(url+"/chat/completions",data=payload,headers={"Content-Type":"application/json","Authorization":"Bearer "+key},method="POST")
-    with urllib.request.urlopen(req,timeout=45) as response: result=json.load(response)
+    try:
+        with urllib.request.urlopen(req,timeout=45) as response: result=json.load(response)
+    except urllib.error.HTTPError as exc:
+        # Avoid logging provider response bodies or request metadata.
+        raise RuntimeError(f'LLM API returned HTTP {exc.code}; check provider permissions and model access.') from None
     return result["choices"][0]["message"]["content"]
 def verify(output,case):
     """Exact-term proxy, not semantic correctness."""
