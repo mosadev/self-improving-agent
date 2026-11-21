@@ -35,6 +35,29 @@ jobs:
           fi
       - name: Unit tests
         run: python -m unittest discover -s tests -v
+      - name: Diagnose Groq API access
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request, urllib.error
+          base = os.environ["LLM_BASE_URL"].rstrip("/")
+          headers = {"Authorization": "Bearer " + os.environ["LLM_API_KEY"]}
+          checks = [
+              ("Models endpoint", urllib.request.Request(base + "/models", headers=headers)),
+              ("Chat completion", urllib.request.Request(
+                  base + "/chat/completions",
+                  data=json.dumps({"model": os.environ["LLM_MODEL"], "messages": [{"role": "user", "content": "Reply OK"}], "max_tokens": 16}).encode(),
+                  headers={**headers, "Content-Type": "application/json"},
+                  method="POST"))
+          ]
+          for label, request in checks:
+              try:
+                  with urllib.request.urlopen(request, timeout=30) as response:
+                      print(f"{label}: HTTP {response.status}")
+              except urllib.error.HTTPError as error:
+                  print(f"::error::{label}: HTTP {error.code}")
+              except Exception as error:
+                  print(f"::error::{label}: {type(error).__name__}")
+          PY
       - name: Evaluate real model on dev and held-out test
         env:
           DOMAIN: ${{ inputs.domain }}
