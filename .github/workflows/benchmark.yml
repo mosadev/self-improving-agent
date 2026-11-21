@@ -12,8 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
       - name: Unit tests
@@ -30,7 +30,7 @@ jobs:
           pathlib.Path('results/summary.json').write_text(json.dumps({'provider':'mock','mean_heldout_test_score':sum(r['test_score'] for r in results)/len(results),'domains':{r['domain']:{'selected_prompt':r['selected_prompt'],'dev_scores':r['dev_scores'],'test_score':r['test_score']} for r in results},'warning':'Mock keyword proxy; not real model capability'}, indent=2))
           print(pathlib.Path('results/summary.json').read_text())
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: benchmark-results
