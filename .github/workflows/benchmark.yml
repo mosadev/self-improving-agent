@@ -1,0 +1,37 @@
+name: Agent benchmark
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 6 * * 1'
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Mock benchmark and JSON results
+        run: |
+          mkdir -p results
+          for domain in engineering software research business productivity; do
+            python main.py eval --domain "$domain" --split dev > "results/${domain}_dev.json"
+          done
+          python - <<'PY'
+          import json, pathlib
+          results = [json.loads(p.read_text()) for p in sorted(pathlib.Path('results').glob('*.json'))]
+          pathlib.Path('results/summary.json').write_text(json.dumps({'provider':'mock','cases':sum(len(r['cases']) for r in results),'macro_mean_score':sum(r['mean_score'] for r in results)/len(results),'domains':{r['domain']:r['mean_score'] for r in results}}, indent=2))
+          print(pathlib.Path('results/summary.json').read_text())
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: benchmark-results
+          path: results/
