@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local agent state, traces, exported training samples
+.agent-factory/
+private/
