@@ -7,6 +7,9 @@ on:
       - 'src/self_improving_agent/isolation_validation.py'
       - 'scripts/validate_sandbox.py'
       - '.github/workflows/sandbox-validation.yml'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
