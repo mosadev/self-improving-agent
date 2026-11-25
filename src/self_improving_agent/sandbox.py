@@ -13,6 +13,7 @@ import re
 import subprocess
 import tempfile
 from typing import Callable
+import json
 
 
 class SandboxError(ValueError):
@@ -55,11 +56,26 @@ def docker_command(image: str, workspace: Path, *, timeout: int = 10) -> list[st
 def execute_python(
     source: str, *, image: str, timeout: int = 10,
     runner: Callable | None = None,
+    require_rootless: bool = True,
 ) -> SandboxResult:
     if not isinstance(source, str) or not source or len(source.encode("utf-8")) > 20000:
         raise SandboxError("Source must be 1–20,000 UTF-8 bytes")
     if runner is None:
         runner = subprocess.run
+        if require_rootless:
+            try:
+                check = subprocess.run(
+                    ["docker", "info", "--format", "{{json .SecurityOptions}}"],
+                    capture_output=True, text=True, timeout=5, check=True,
+                    env={"PATH": os.defpath})
+                options = json.loads(check.stdout)
+                if not isinstance(options, list) or not any(
+                    "rootless" in str(item).lower() for item in options
+                ):
+                    raise SandboxError("Rootless Docker daemon required")
+            except (OSError, subprocess.TimeoutExpired, subprocess.CalledProcessError,
+                    ValueError, TypeError):
+                raise SandboxError("Cannot verify rootless Docker daemon") from None
     with tempfile.TemporaryDirectory(prefix="agent-sandbox-") as temp:
         root = Path(temp).resolve()
         path = root / "main.py"
@@ -68,11 +84,22 @@ def execute_python(
         os.chmod(root, 0o755)
         os.chmod(path, 0o644)
         argv = docker_command(image, root, timeout=timeout)
+        cid = root / 'container.cid'
+        argv[2:2] = ['--cidfile', str(cid)]
         try:
             proc = runner(argv, capture_output=True, text=True,
                           timeout=timeout + 3, check=False,
                           env={"PATH": os.defpath})
         except subprocess.TimeoutExpired:
+            if runner is subprocess.run and cid.exists():
+                identifier = cid.read_text().strip()
+                if re.fullmatch(r"[a-f0-9]{12,64}", identifier):
+                    try:
+                        subprocess.run(["docker", "rm", "-f", identifier],
+                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                       env={"PATH": os.defpath}, timeout=5, check=False)
+                    except (OSError, subprocess.TimeoutExpired):
+                        pass
             return SandboxResult(124, "", "container execution exceeded time budget", True)
         except OSError:
             raise SandboxError("Docker unavailable; refusing host execution") from None
