@@ -47,7 +47,31 @@ def solve(task,provider="mock",prompt="baseline"):
         result = json.loads(response.read_text())
     return result["choices"][0]["message"]["content"]
 def verify(output,case):
-    """Exact-term proxy, not semantic correctness."""
+    """Evaluate engineering verdicts; use lexical checks for other task domains.
+
+    A valid tolerance decision may say "yes, within" instead of "PASS".
+    Other domains still use the original exact-term proxy.
+    """
+    if case.get("domain") == "engineering" or case.get("id", "").startswith("engineering-"):
+        expected = next((x.upper() for x in case["must_contain"] if x.upper() in ("PASS", "FAIL")), None)
+        if expected:
+            negative = bool(re.search(
+                r"\\b(?:fail(?:s|ed)?|outside|out of tolerance|exceeds|"
+                r"not within|isn't within|does not (?:meet|fall within))\\b",
+                output, re.I))
+            positive = bool(re.search(
+                r"\\b(?:pass(?:es|ed)?|within|meets|satisfies)\\b",
+                output, re.I))
+            # Explicit yes/no responses are accepted only with a tolerance context.
+            context = bool(re.search(r"\\b(?:tolerance|range|limits?)\\b", output, re.I))
+            if context and re.search(r"\\byes\\b", output, re.I):
+                positive = True
+            if context and re.search(r"\\bno\\b", output, re.I):
+                negative = True
+            # Reject ambiguous or contradictory answers rather than guessing.
+            return float((positive != negative) and
+                         ((expected == "PASS" and positive) or
+                          (expected == "FAIL" and negative)))
     return float(all(re.search(re.escape(term),output,re.I) for term in case["must_contain"]))
 def evaluate(domain,split="dev",provider="mock",prompt="baseline"):
     tasks=json.loads(DATA.read_text())
