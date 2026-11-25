@@ -62,6 +62,12 @@ def validate_suites(dev: list[CodingTask], heldout: list[CodingTask],
                     *, min_tasks: int = 12, max_tasks: int = 40) -> None:
     if not min_tasks <= len(dev) <= max_tasks or len(dev) != len(heldout):
         raise VerificationError("Private benchmark requires 12–40 paired tasks")
+    public_path = Path(__file__).resolve().parents[1] / "benchmarks" / "coding_dev.json"
+    if public_path.is_file():
+        public = load_coding_tasks(public_path, split="dev")
+        known = {" ".join(t.prompt.casefold().split()) for t in public}
+        if any(" ".join(t.prompt.casefold().split()) in known for t in dev):
+            raise VerificationError("Private suite repeats a public development task prompt")
     by_id = {task.id: task for task in heldout}
     if len(by_id) != len(heldout) or {t.id for t in dev} != set(by_id):
         raise VerificationError("Dev and release tasks must have identical unique IDs")
