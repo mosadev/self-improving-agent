@@ -37,7 +37,7 @@ def _docker_env() -> dict[str, str]:
     env = {"PATH": os.defpath, "HOME": str(Path.home())}
     socket = os.getenv("DOCKER_HOST", "")
     runtime = os.getenv("XDG_RUNTIME_DIR", "")
-    if socket and not re.fullmatch(r"unix:///run/user/[0-9]+/docker\\.sock", socket):
+    if socket and not re.fullmatch(r"unix:///run/user/[0-9]+/docker\.sock", socket):
         raise SandboxError("Only a local rootless Unix Docker socket is allowed")
     if runtime and not re.fullmatch(r"/run/user/[0-9]+", runtime):
         raise SandboxError("Invalid XDG_RUNTIME_DIR")
