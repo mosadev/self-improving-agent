@@ -294,7 +294,7 @@ def revise(repo: Path, workspace: Path, plan_path: Path, review_path: Path,
     At most two feedback correction commits are allowed after the initial patch.
     """
     if not approved:
-        raise DevTeamError("Review revisions require explicit --approve")
+        raise DevTeamError("Review revisions require explicit human --approve")
     repo = repo.resolve()
     workspace = workspace.expanduser().resolve()
     if not workspace.is_dir() or workspace == repo or workspace.is_relative_to(repo):
