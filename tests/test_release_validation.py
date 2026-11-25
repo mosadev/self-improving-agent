@@ -36,6 +36,22 @@ class ReleaseSecurityTests(unittest.TestCase):
             "read_only_workspace", "no_new_privileges", "capabilities_dropped"
         })
 
+    def test_rootless_socket_env_rejects_remote_and_clears_credentials(self):
+        import os
+        from unittest.mock import patch
+        from self_improving_agent.sandbox import _docker_env
+        with patch.dict(os.environ, {
+            "DOCKER_HOST": "unix:///run/user/1000/docker.sock",
+            "XDG_RUNTIME_DIR": "/run/user/1000",
+            "LLM_API_KEY": "NEVER_PASS_ME",
+        }, clear=True):
+            env = _docker_env()
+            self.assertEqual(env["DOCKER_HOST"], "unix:///run/user/1000/docker.sock")
+            self.assertNotIn("LLM_API_KEY", env)
+        with patch.dict(os.environ, {"DOCKER_HOST": "tcp://127.0.0.1:2375"}, clear=True):
+            with self.assertRaises(SandboxError):
+                _docker_env()
+
     def test_rootless_daemon_enforced_fail_closed(self):
         from subprocess import CompletedProcess
         with patch("self_improving_agent.sandbox.subprocess.run",
