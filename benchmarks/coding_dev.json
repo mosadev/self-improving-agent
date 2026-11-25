@@ -1,0 +1,287 @@
+[
+  {
+    "id": "add-two",
+    "prompt": "Implement add_two(a, b) returning the sum of two integers. Handle negative and zero values.",
+    "entrypoint": "add_two",
+    "cases": [
+      {
+        "args": [
+          2,
+          3
+        ],
+        "kwargs": {},
+        "expected": 5
+      },
+      {
+        "args": [
+          -5,
+          8
+        ],
+        "kwargs": {},
+        "expected": 3
+      },
+      {
+        "args": [
+          0,
+          0
+        ],
+        "kwargs": {},
+        "expected": 0
+      }
+    ],
+    "split": "dev",
+    "category": "software"
+  },
+  {
+    "id": "absolute-difference",
+    "prompt": "Implement abs_difference(a, b), returning the nonnegative absolute difference of two integer inputs.",
+    "entrypoint": "abs_difference",
+    "cases": [
+      {
+        "args": [
+          9,
+          4
+        ],
+        "kwargs": {},
+        "expected": 5
+      },
+      {
+        "args": [
+          -3,
+          4
+        ],
+        "kwargs": {},
+        "expected": 7
+      },
+      {
+        "args": [
+          10,
+          10
+        ],
+        "kwargs": {},
+        "expected": 0
+      }
+    ],
+    "split": "dev",
+    "category": "software"
+  },
+  {
+    "id": "reverse-words",
+    "prompt": "Implement reverse_words(text) to return whitespace-separated words in reverse order, joined by a single space.",
+    "entrypoint": "reverse_words",
+    "cases": [
+      {
+        "args": [
+          "hello world"
+        ],
+        "kwargs": {},
+        "expected": "world hello"
+      },
+      {
+        "args": [
+          " a  b c "
+        ],
+        "kwargs": {},
+        "expected": "c b a"
+      },
+      {
+        "args": [
+          ""
+        ],
+        "kwargs": {},
+        "expected": ""
+      }
+    ],
+    "split": "dev",
+    "category": "software"
+  },
+  {
+    "id": "count-vowels",
+    "prompt": "Implement count_vowels(text) returning the number of English vowels a,e,i,o,u, case-insensitively.",
+    "entrypoint": "count_vowels",
+    "cases": [
+      {
+        "args": [
+          "Engineering"
+        ],
+        "kwargs": {},
+        "expected": 5
+      },
+      {
+        "args": [
+          "XYZ"
+        ],
+        "kwargs": {},
+        "expected": 0
+      },
+      {
+        "args": [
+          "AEIOU"
+        ],
+        "kwargs": {},
+        "expected": 5
+      }
+    ],
+    "split": "dev",
+    "category": "software"
+  },
+  {
+    "id": "even-values",
+    "prompt": "Implement even_values(items) returning a new list containing only even integers from the supplied list, preserving order.",
+    "entrypoint": "even_values",
+    "cases": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            4,
+            7
+          ]
+        ],
+        "kwargs": {},
+        "expected": [
+          2,
+          4
+        ]
+      },
+      {
+        "args": [
+          [
+            -2,
+            -1,
+            0
+          ]
+        ],
+        "kwargs": {},
+        "expected": [
+          -2,
+          0
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "kwargs": {},
+        "expected": []
+      }
+    ],
+    "split": "dev",
+    "category": "software"
+  },
+  {
+    "id": "palindrome",
+    "prompt": "Implement is_palindrome(text) returning True when a string is the same forwards and backwards after removing non-alphanumeric characters and ignoring case.",
+    "entrypoint": "is_palindrome",
+    "cases": [
+      {
+        "args": [
+          "A man, a plan, a canal: Panama"
+        ],
+        "kwargs": {},
+        "expected": true
+      },
+      {
+        "args": [
+          "not one"
+        ],
+        "kwargs": {},
+        "expected": false
+      },
+      {
+        "args": [
+          ""
+        ],
+        "kwargs": {},
+        "expected": true
+      }
+    ],
+    "split": "dev",
+    "category": "software"
+  },
+  {
+    "id": "clamp-value",
+    "prompt": "Implement clamp_value(value, low, high) returning value constrained to inclusive low and high bounds; assume low <= high.",
+    "entrypoint": "clamp_value",
+    "cases": [
+      {
+        "args": [
+          12,
+          0,
+          10
+        ],
+        "kwargs": {},
+        "expected": 10
+      },
+      {
+        "args": [
+          -2,
+          0,
+          10
+        ],
+        "kwargs": {},
+        "expected": 0
+      },
+      {
+        "args": [
+          4,
+          0,
+          10
+        ],
+        "kwargs": {},
+        "expected": 4
+      }
+    ],
+    "split": "dev",
+    "category": "software"
+  },
+  {
+    "id": "unique-preserve",
+    "prompt": "Implement unique_preserve(items) returning a new list of unique integer values in first-occurrence order.",
+    "entrypoint": "unique_preserve",
+    "cases": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            1,
+            3,
+            2
+          ]
+        ],
+        "kwargs": {},
+        "expected": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "kwargs": {},
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            0,
+            0,
+            -1,
+            0
+          ]
+        ],
+        "kwargs": {},
+        "expected": [
+          0,
+          -1
+        ]
+      }
+    ],
+    "split": "dev",
+    "category": "software"
+  }
+]

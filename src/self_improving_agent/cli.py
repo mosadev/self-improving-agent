@@ -77,9 +77,14 @@ def main(argv: list[str] | None = None) -> int:
     memory.add_argument("--approve", action="store_true")
     from .advanced_cli import add_parsers, dispatch
     add_parsers(commands)
+    from .coding_cli import add_parsers as add_coding_parsers, dispatch as dispatch_coding
+    add_coding_parsers(commands)
     args = parser.parse_args(argv)
     store = AgentStore(args.state_dir)
     try:
+        if args.command in ("repair-code", "evaluate-code"):
+            _emit(dispatch_coding(args, store))
+            return 0
         if args.command in ("train-model", "sandbox-python", "serve", "search", "execute-plan"):
             outcome = dispatch(args, store)
             if outcome is not None:

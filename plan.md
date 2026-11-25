@@ -1,6 +1,6 @@
 # PLAN — Self-Improving Agent Factory
 
-Status: **PR #1 foundation + PR #2 agent prototype + PR #3 advanced research implementation are open and unmerged; local-model training and production safety verification remain outstanding**  
+Status: **PRs #1–#4 merged into main; P0–P2 executable coding evaluation/repair initial slice proposed in draft PR #5; protected heldout real-model learning and production certification remain outstanding**  
 Repository: [mosadev/self-improving-agent](https://github.com/mosadev/self-improving-agent)  
 Course basis: [Stanford CS329A — Self-Improving AI Agents (Autumn 2025)](https://cs329a.stanford.edu/)  
 Local course-kit location supplied by the project owner: `~/Documents/courses/stanford_cs329a_local_course_kit/stanford_cs329a_local`
@@ -155,6 +155,18 @@ The lecture mappings below reference the **official syllabus topics**, not unver
 **Do not equate code coverage with research reproduction or safe production deployment.** New model-training code performs real gradient updates when invoked with optional dependencies and local model weights, but the repository's standard CI deliberately does not train an LLM or pull gigabytes of model weights. Similarly, a Docker command unit test does not certify the host runtime sandbox. Treat the above as usable reference implementations that still require the named empirical/security gates.
 
 **Merge sequencing:** review and merge PR #1 → PR #2 → PR #3; retarget stacked PRs to `main` after their bases merge, rerun all tests and review changes before any deployment.
+
+## 4D. P0–P2 initial implementation checkpoint (draft PR #5)
+
+[PR #5](https://github.com/mosadev/self-improving-agent/pull/5) begins the prioritized evaluation → execution-feedback → coding-agent vertical slice:
+
+- **P0:** independent function-level executable oracle, strict task schema, 8 public coding development tasks / 24 test examples, Wilson confidence intervals, protected test evaluation separate from adaptive search.
+- **P1:** bounded code proposal → isolated test → classified feedback → regeneration → best-candidate retention. Oracle answers are never included in generator messages.
+- **P2:** opt-in real-model software agent, rootless-Docker test runner, privately stored reviewable candidate files, separate frozen-source release-check command; real Docker scripted smoke in CI.
+- **Evidence:** ordinary CI and a Docker verifier smoke job are prerequisites for merge; passing scripted repair tests **does not demonstrate** live model improvement. See [docs/p0-p2-coding-feedback.md](docs/p0-p2-coding-feedback.md).
+- **Next gates:** independently protected/oracle-resistant test services, multi-file code changes and repository PR proposals, HumanEval/SWE-style suites, real-model multiple-seed experiments and statistically meaningful held-out wins.
+
+Keep `implementation_status.md` frozen at its pre-improvement commit. Merge PR #5 only after checks and review.
 
 ## 5. Improvement algorithm (proposed)
 

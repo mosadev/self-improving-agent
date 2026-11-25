@@ -1,0 +1,41 @@
+name: Coding executable verifier smoke
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'src/self_improving_agent/code_verifier.py'
+      - 'src/self_improving_agent/code_agent.py'
+      - 'src/self_improving_agent/coding_cli.py'
+      - 'scripts/smoke_coding_verifier.py'
+      - 'tests/test_coding_feedback.py'
+      - '.github/workflows/coding-verifier.yml'
+permissions:
+  contents: read
+concurrency:
+  group: coding-verifier-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  actual-container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e .
+      - name: Pull review-only runner image and resolve digest
+        run: |
+          docker pull python:3.11-alpine
+          docker image inspect python:3.11-alpine --format '{{index .RepoDigests 0}}' > /tmp/code-image-digest
+      - name: Execute independent grading on broken and repaired code in Docker
+        run: |
+          python scripts/smoke_coding_verifier.py \
+            --image "$(cat /tmp/code-image-digest)" \
+            --ci-rootful-docker | tee /tmp/code-verifier-smoke.json
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: coding-verifier-smoke
+          path: /tmp/code-verifier-smoke.json
+          if-no-files-found: ignore
