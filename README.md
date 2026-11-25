@@ -1,5 +1,17 @@
 # Self-improving agent benchmark (experimental)
 
+## Advanced CS329A research modules (draft PR #3)
+
+Additional opt-in capabilities include `best-of-N`/`beam`/`UCT` verifier-guided search, bounded plan/act/observe and retry/replanning, genuine local LoRA SFT and group-relative policy-gradient training, local trained-adapter inference, a fail-closed digest-pinned Docker Python execution adapter, and an authenticated loopback HTTP API with a browser dashboard.
+
+**Do not mistake the presence of these implementations for a production safety certification or empirical proof of improved LLM accuracy.** Heavy training and Docker integration require local runtime checks. For setup and limits, see [advanced implementation guide](docs/advanced-course.md), [plan.md](plan.md), and [draft PR #3](https://github.com/mosadev/self-improving-agent/pull/3).
+
+```bash
+agent-factory search engineering-checker --method beam --budget 12
+agent-factory execute-plan --plan-file examples/advanced-plan.json
+AGENT_FACTORY_TOKEN='your-own-strong-random-secret' agent-factory serve --port 8787
+```
+
 ## Agent factory prototype (feature branch)
 
 The original `main.py` benchmark remains available. An **additional opt-in agent factory** is being built on stacked draft PRs [#1](https://github.com/mosadev/self-improving-agent/pull/1) and [#2](https://github.com/mosadev/self-improving-agent/pull/2).
