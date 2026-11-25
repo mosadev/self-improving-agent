@@ -47,6 +47,12 @@ def _request_live(spec: AgentSpec, task: str, system_prompt: str) -> tuple[str, 
         raise EngineError("HTTPS API base URL required")
     if any(ord(c) < 33 or ord(c) > 126 or c in ('"', '\\') for c in key):
         raise EngineError("Invalid API key format")
+    import time
+    delay = float(os.getenv("LLM_REQUEST_DELAY_SECONDS", "0"))
+    if not 0 <= delay <= 30:
+        raise EngineError("LLM_REQUEST_DELAY_SECONDS must be within 0..30")
+    if delay:
+        time.sleep(delay)
     request = json.dumps({"model": spec.model, "temperature": 0,
                           "messages": [{"role": "system", "content": system_prompt},
                                        {"role": "user", "content": task}]}).encode()
@@ -106,7 +112,12 @@ def execute(spec: AgentSpec, task: dict, *, prompt: str,
     if computed is not None:
         context += "\nA trusted calculator produced: " + computed
     if spec.provider == "mock":
-        answer = ("FINAL ANSWER: " + computed + " " + task.get("expected_unit", "1")) if computed is not None else "MOCK: " + task["input"]
+        if steps and steps[0].kind == "calculator":
+            answer = "FINAL ANSWER: " + computed + " " + task.get("expected_unit", "1")
+        elif computed is not None:
+            answer = computed  # Structured, read-only tool result; not an LLM answer.
+        else:
+            answer = "MOCK: " + task["input"]
         reason, usage = "mock", {}
     elif allow_live and spec.provider == "openai-compatible":
         answer, reason, usage = _request_live(spec, task["input"], context)
@@ -174,7 +185,9 @@ def evaluate(spec: AgentSpec, tasks: list[dict], *, prompt: str, split: str,
                              memory=memory if split == "dev" else None, split=split)
         else:
             result = runner(spec, task, prompt)
-        score = grade(result.answer, task)
+        # A mock that merely echoes task text cannot demonstrate correct model reasoning.
+        score = (0.0 if spec.provider == "mock" and result.finish_reason == "mock"
+                 and result.answer.startswith("MOCK: ") else grade(result.answer, task))
         cases.append({"id": task["id"], "score": score, "answer": result.answer,
                       "finish_reason": result.finish_reason, "usage": result.usage,
                       "trace": result.trace})
