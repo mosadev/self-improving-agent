@@ -64,11 +64,13 @@ def verify(output,case):
         matches = re.findall(
             r"(?im)^[ \t]*FINAL ANSWER:[ \t]*"
             r"([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)"
-            r"[ \t]+([A-Za-z0-9/^]+)[ \t]*$", output)
+            r"[ \t]+([A-Za-z0-9/^²³]+)[ \t]*[.]?[ \t]*$", output)
         if len(matches) != 1:
             return 0.0
         number, unit = matches[0]
-        if unit != case["expected_unit"]:
+        # Equivalent unit glyphs, but not conversions to different units.
+        normalize_unit = lambda u: u.replace("²", "^2").replace("³", "^3")
+        if normalize_unit(unit) != normalize_unit(case["expected_unit"]):
             return 0.0
         try:
             actual = Decimal(number)
