@@ -56,7 +56,7 @@ class FactoryIntegrationTests(unittest.TestCase):
         rev1 = self.store.create(self.eng)
         with self.assertRaises(StoreError):
             self.store.create(self.eng)
-        rev2 = self.store.propose(self.eng, "Check all dimensions and units.", source="dev-only-search")
+        rev2 = self.store.propose(self.eng.id, "Check all dimensions and units.", source="dev-only-search")
         self.assertNotEqual(rev1, rev2)
         self.assertEqual(self.store.get(self.eng.id)["revision"], rev1)
         with self.assertRaises(StoreError):
