@@ -70,6 +70,16 @@ class ReleaseSecurityTests(unittest.TestCase):
             with self.assertRaises(SandboxError):
                 execute_python("print(42)", image=DIGEST)
 
+    def test_rootless_without_cgroups_is_rejected(self):
+        from subprocess import CompletedProcess
+        responses = [
+            CompletedProcess(["docker"], 0, '["name=rootless"]', ""),
+            CompletedProcess(["docker"], 0, "none", ""),
+        ]
+        with patch("self_improving_agent.sandbox.subprocess.run", side_effect=responses):
+            with self.assertRaisesRegex(SandboxError, "cgroup"):
+                execute_python("print(42)", image=DIGEST)
+
     def test_production_service_and_proxy_do_not_expose_app_port(self):
         service = (ROOT / "deploy" / "agent-factory.service").read_text()
         proxy = (ROOT / "deploy" / "nginx-agent-factory.conf").read_text()
