@@ -32,6 +32,10 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--allow-live", action="store_true")
     run.add_argument("--remember-dev", action="store_true",
                      help="Only use existing verified dev memory, never write new entries")
+    act = commands.add_parser("act")
+    act.add_argument("agent_id")
+    act.add_argument("--task-file", required=True)
+    act.add_argument("--allow-live", action="store_true")
     for name in ("evaluate", "improve"):
         sub = commands.add_parser(name)
         sub.add_argument("agent_id")
@@ -140,6 +144,11 @@ def main(argv: list[str] | None = None) -> int:
         manifest = store.get(args.agent_id, requested_revision)
         spec = AgentSpec.from_dict(manifest["spec"])
         prompt = manifest["prompt"]
+        if args.command == "act":
+            from .agent_loop import act as run_loop
+            task = json.loads(Path(args.task_file).read_text())
+            _emit(run_loop(spec, task, prompt=prompt, allow_live=args.allow_live))
+            return 0
         if args.command == "run":
             task = json.loads(Path(args.task_file).read_text()) if args.task_file else {"input": args.input}
             if args.expression is not None:
