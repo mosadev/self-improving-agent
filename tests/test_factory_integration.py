@@ -157,6 +157,29 @@ class FactoryIntegrationTests(unittest.TestCase):
             export_verified_dev({**report, "provider": "mock"}, [task], target, approved=True)
         with self.assertRaises(TrainingError):
             export_verified_dev(report, [{**task, "split": "test"}], target, approved=True)
+    def test_cli_promotion_requires_matching_reviewed_test(self):
+        state = str(Path(self.dir.name) / "registry")
+        store = AgentStore(state)
+        store.create(self.eng)
+        proposed = store.propose(self.eng.id, "Verify calculations carefully and check units.",
+                                 source="test")
+        report = {"split": "test", "domain": self.eng.domain,
+                  "revision": proposed, "count": 2, "score": 1.0,
+                  "provider": "test-double"}
+        report_file = Path(self.dir.name) / "review.json"
+        report_file.write_text(json.dumps(report))
+        with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+            self.assertEqual(cli(["--state-dir", state, "promote",
+                                  self.eng.id, proposed, "--approve"]), 2)
+            self.assertEqual(cli(["--state-dir", state, "promote",
+                                  self.eng.id, proposed, "--approve",
+                                  "--reviewed-report", str(report_file)]), 0)
+        self.assertEqual(store.state(self.eng.id)["active"], proposed)
+        report_file.write_text(json.dumps({**report, "revision": "aaaaaaaaaaaa"}))
+        with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+            self.assertEqual(cli(["--state-dir", state, "promote",
+                                  self.eng.id, proposed, "--approve",
+                                  "--reviewed-report", str(report_file)]), 2)
     def test_no_unapproved_remote_call(self):
         real = AgentSpec.from_dict({
             **self.eng.manifest(), "provider":"openai-compatible", "model":"test-model"})
