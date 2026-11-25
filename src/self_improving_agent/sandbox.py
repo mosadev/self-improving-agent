@@ -144,7 +144,7 @@ def execute_python(
                     try:
                         subprocess.run(["docker", "rm", "-f", identifier],
                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                                       env={"PATH": os.defpath}, timeout=5, check=False)
+                                       env=_docker_env(), timeout=5, check=False)
                     except (OSError, subprocess.TimeoutExpired):
                         pass
             return SandboxResult(124, "", "container execution exceeded time budget", True)
