@@ -22,6 +22,38 @@ class SmokeTests(unittest.TestCase):
     def test_engineering_dev_rejects_pass(self):
         case = {"id": "engineering-dev", "must_contain": ["FAIL", "tolerance"]}
         self.assertEqual(verify("Yes, it is within tolerance.", case), 0.0)
+    def test_engineering_heldout_dataset(self):
+        import json
+        from decimal import Decimal
+        from main import DATA
+        cases = json.loads(DATA.read_text())
+        engineering = [c for c in cases if c["domain"] == "engineering"]
+        heldout = [c for c in engineering if c["split"] == "test"]
+        self.assertEqual(len(heldout), 50)
+        self.assertEqual(len({c["id"] for c in heldout}), 50)
+        self.assertEqual(len({c["input"] for c in heldout}), 50)
+        self.assertEqual(sum(c["must_contain"][0] == "PASS" for c in heldout), 25)
+        self.assertEqual(sum(c["must_contain"][0] == "FAIL" for c in heldout), 25)
+        dev_inputs = {c["input"] for c in engineering if c["split"] != "test"}
+        for case in heldout:
+            self.assertNotIn(case["input"], dev_inputs)
+            measurement = Decimal(case["measured_mm"])
+            nominal = Decimal(case["nominal_mm"])
+            tolerance = Decimal(case["tolerance_mm"])
+            expected = "PASS" if nominal - tolerance <= measurement <= nominal + tolerance else "FAIL"
+            self.assertEqual(case["must_contain"][0], expected, case["id"])
+    def test_heldout_boundary_coverage(self):
+        import json
+        from decimal import Decimal
+        from main import DATA
+        cases = [c for c in json.loads(DATA.read_text()) if c["domain"] == "engineering" and c["split"] == "test"]
+        signed_deltas = {
+            Decimal(c["measured_mm"]) - Decimal(c["nominal_mm"]) for c in cases
+        }
+        self.assertTrue(any(delta < 0 for delta in signed_deltas))
+        self.assertTrue(any(delta > 0 for delta in signed_deltas))
+        self.assertTrue(any(Decimal(c["measured_mm"]) - Decimal(c["nominal_mm"]) == Decimal(c["tolerance_mm"]) for c in cases))
+        self.assertTrue(any(Decimal(c["nominal_mm"]) - Decimal(c["measured_mm"]) == Decimal(c["tolerance_mm"]) for c in cases))
     def test_dev_case(self): self.assertEqual(len(evaluate("engineering")["cases"]),1)
     def test_all_domains(self):
         for d in DOMAINS: self.assertEqual(len(evaluate(d)["cases"]),1)
