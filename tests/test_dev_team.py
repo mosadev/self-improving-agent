@@ -6,7 +6,7 @@ import unittest
 
 from self_improving_agent.dev_team import (
     DevTeamError, relative_path, safe_file, plan_schema, review_schema,
-    plan_issue, implement, review_pr
+    plan_issue, implement, review_pr, revise
 )
 from self_improving_agent.cli import main
 
@@ -173,6 +173,60 @@ class DevTeamTests(unittest.TestCase):
                            "summary":"Looks safe but cannot dismiss blocker",
                            "findings":[{"severity":"blocking","file":"src/a.py",
                                         "explanation":"Security bug with user input"}]})
+
+
+    def test_revise_requires_matching_sha_and_explicit_approval(self):
+        workspace = self.root / "work"
+        workspace.mkdir()
+        (workspace / "src").mkdir()
+        (workspace / "src/example.py").write_text("def value():\n    return 2\n")
+        report_file = self.root / "review.json"
+        report_file.write_text(json.dumps({
+            "head_sha": SHA, "verdict": "changes_requested",
+            "summary": "Add a regression branch for negative values",
+            "findings": [{"severity": "blocking", "file": "src/example.py",
+                          "explanation": "Negative numbers are not handled"}]}))
+        with self.assertRaisesRegex(DevTeamError, "human"):
+            revise(self.repo, workspace, self.planfile, report_file, SPEC,
+                   model_call=fake_model({"changes": []}), git=self.command)
+        bad = json.loads(report_file.read_text())
+        bad["head_sha"] = "b" * 40
+        report_file.write_text(json.dumps(bad))
+        with self.assertRaisesRegex(DevTeamError, "does not match"):
+            revise(self.repo, workspace, self.planfile, report_file, SPEC,
+                   approved=True, model_call=fake_model({"changes": []}),
+                   git=self.command)
+
+    def test_revise_applies_review_fix_without_publish(self):
+        workspace = self.root / "work"
+        workspace.mkdir()
+        (workspace / "src").mkdir()
+        (workspace / "src/example.py").write_text("def value():\n    return 2\n")
+        report_file = self.root / "review.json"
+        report_file.write_text(json.dumps({
+            "head_sha": SHA, "verdict": "changes_requested",
+            "summary": "Add a regression branch for negative values",
+            "findings": [{"severity": "blocking", "file": "src/example.py",
+                          "explanation": "Negative numbers are not handled"}]}))
+        def git(args, *, cwd=None):
+            self.calls.append(args)
+            if "rev-parse" in args:
+                if "--show-toplevel" in args:
+                    return str(workspace)
+                return SHA
+            if "branch" in args:
+                return "agent/issue-12-aaaaaaaa"
+            if "rev-list" in args:
+                return "1"
+            return ""
+        result = revise(self.repo, workspace, self.planfile, report_file, SPEC,
+                        approved=True, model_call=fake_model({"changes":[{
+                            "path":"src/example.py",
+                            "content":"def value():\n    return -2\n"}]}),git=git)
+        self.assertFalse(result["published"])
+        self.assertTrue(result["review_again"])
+        self.assertIn("return -2", (workspace/"src/example.py").read_text())
+        self.assertFalse(any("push" in c for c in self.calls))
 
     def test_cli_refuses_mutation_without_approval(self):
         self.assertEqual(main(["dev-implement", "--repo", str(self.repo),
