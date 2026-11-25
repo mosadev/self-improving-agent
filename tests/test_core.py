@@ -30,8 +30,8 @@ class SmokeTests(unittest.TestCase):
         engineering = [c for c in cases if c["domain"] == "engineering"]
         heldout = [c for c in engineering if c["split"] == "test"]
         self.assertEqual(len(heldout), 75)
-        self.assertEqual(len({c["id"] for c in heldout}), 50)
-        self.assertEqual(len({c["input"] for c in heldout}), 50)
+        self.assertEqual(len({c["id"] for c in heldout}), 75)
+        self.assertEqual(len({c["input"] for c in heldout}), 75)
         tolerance_cases = [c for c in heldout if "measured_mm" in c]
         self.assertEqual(len(tolerance_cases), 50)
         self.assertEqual(sum(c["must_contain"][0] == "PASS" for c in tolerance_cases), 25)
@@ -67,7 +67,7 @@ class SmokeTests(unittest.TestCase):
         for case in cases:
             self.assertIn("FINAL ANSWER:", case["input"])
             self.assertEqual(
-                verify("Reasoning.\\nFINAL ANSWER: " + case["expected_number"] + " " + case["expected_unit"], case),
+                verify("Reasoning.\nFINAL ANSWER: " + case["expected_number"] + " " + case["expected_unit"], case),
                 1.0, case["id"])
             self.assertEqual(verify("FINAL ANSWER: 999999 " + case["expected_unit"], case), 0.0, case["id"])
     def test_numeric_verifier_rejects_wrong_unit_and_bait(self):
@@ -75,7 +75,7 @@ class SmokeTests(unittest.TestCase):
         self.assertEqual(verify("90 km/h = 25 m/s", case), 0.0)
         self.assertEqual(verify("FINAL ANSWER: 25 km/h", case), 0.0)
         self.assertEqual(verify("FINAL ANSWER: 25 m/s", case), 1.0)
-        self.assertEqual(verify("FINAL ANSWER: 25 m/s\\nFINAL ANSWER: 25 m/s", case), 0.0)
+        self.assertEqual(verify("FINAL ANSWER: 25 m/s\nFINAL ANSWER: 25 m/s", case), 0.0)
         self.assertEqual(verify("FINAL ANSWER: 25.1 m/s", case), 0.0)
     def test_numeric_verifier_tolerance(self):
         case = {"expected_number": "2513.274", "expected_unit": "N", "abs_tolerance": "0.1"}
