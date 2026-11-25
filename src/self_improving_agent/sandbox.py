@@ -89,6 +89,15 @@ def execute_python(
                     "rootless" in str(item).lower() for item in options
                 ):
                     raise SandboxError("Rootless Docker daemon required")
+                # Rootless mode without usable cgroups silently ignores key
+                # resource limits. Reject such hosts rather than accepting an
+                # ineffective memory/PID budget.
+                cgroup = subprocess.run(
+                    ["docker", "info", "--format", "{{.CgroupDriver}}"],
+                    capture_output=True, text=True, timeout=5, check=True,
+                    env=_docker_env())
+                if cgroup.stdout.strip().lower() in ("", "none"):
+                    raise SandboxError("Rootless Docker requires cgroup resource enforcement")
             except (OSError, subprocess.TimeoutExpired, subprocess.CalledProcessError,
                     ValueError, TypeError):
                 raise SandboxError("Cannot verify rootless Docker daemon") from None
