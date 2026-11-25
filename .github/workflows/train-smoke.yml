@@ -1,12 +1,22 @@
 name: Optional local-model training smoke
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'src/self_improving_agent/model_training.py'
+      - 'src/self_improving_agent/local_model.py'
+      - 'scripts/smoke_train.py'
+      - '.github/workflows/train-smoke.yml'
+      - 'pyproject.toml'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   training-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -19,4 +29,11 @@ jobs:
           HF_HUB_OFFLINE: '1'
           TRANSFORMERS_OFFLINE: '1'
           CUDA_VISIBLE_DEVICES: ''
+          TRAINING_VALIDATION_REPORT: /tmp/agent-training-validation.json
         run: python scripts/smoke_train.py
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: empirical-training-validation
+          path: /tmp/agent-training-validation.json
+          if-no-files-found: ignore

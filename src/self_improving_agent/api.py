@@ -12,6 +12,8 @@ import json
 import os
 from pathlib import Path
 import re
+import threading
+from time import monotonic
 from urllib.parse import urlsplit
 
 from .engine import EngineError, execute
@@ -65,6 +67,9 @@ class AgentHTTPServer(ThreadingHTTPServer):
             raise ValueError("API token must contain at least 24 characters")
         self.store = store
         self.token = token
+        self._request_limits = {}
+        self._limit_lock = threading.Lock()
+        self._total_requests = 0
         super().__init__(address, AgentHandler)
 
 
@@ -109,7 +114,34 @@ class AgentHandler(BaseHTTPRequestHandler):
             raise ValueError("JSON object required")
         return obj
 
+    def _admit(self) -> bool:
+        # Per-process secondary rate limit; reverse proxy must enforce an
+        # independent edge limit for remote clients and distributed traffic.
+        address = self.client_address[0]
+        now = monotonic()
+        with self.server._limit_lock:
+            timestamps = [t for t in self.server._request_limits.get(address, []) if now - t < 60]
+            if len(timestamps) >= 60:
+                self.server._request_limits[address] = timestamps
+                return False
+            timestamps.append(now)
+            self.server._request_limits[address] = timestamps
+            self.server._total_requests += 1
+        return True
+
     def _dispatch(self, method: str) -> None:
+        if not self._admit():
+            self._json(429, {"error": "rate_limit_exceeded"})
+            return
+        # Reject cross-origin POSTs even if browsers happen to carry a token.
+        if method == "POST":
+            origin = self.headers.get("Origin")
+            if origin is not None:
+                expected = os.getenv("AGENT_ALLOWED_ORIGIN", "")
+                local_origin = "http://" + self.headers.get("Host", "")
+                if origin != local_origin and (not expected or origin != expected):
+                    self._json(403, {"error": "origin_rejected"})
+                    return
         path = urlsplit(self.path).path
         if method == "GET" and path == "/health":
             self._json(200, {"status": "ok"})
@@ -172,6 +204,12 @@ class AgentHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         self._dispatch("POST")
+
+    def do_PUT(self) -> None:
+        self._json(405, {"error": "method_not_allowed"})
+
+    def do_DELETE(self) -> None:
+        self._json(405, {"error": "method_not_allowed"})
 
 
 def serve(*, state_dir: str = ".agent-factory", port: int = 8787,

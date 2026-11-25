@@ -14,6 +14,7 @@ def add_parsers(commands) -> None:
     train.add_argument("--steps", type=int, default=20)
     train.add_argument("--learning-rate", type=float, default=0.0001)
     train.add_argument("--group-size", type=int, default=4)
+    train.add_argument("--reward-mode", choices=("exact", "token_overlap"), default="exact")
     train.add_argument("--approve", action="store_true")
     code = commands.add_parser("sandbox-python", help="Execute untrusted Python only in a restricted Docker container")
     code.add_argument("--file", required=True)
@@ -42,7 +43,7 @@ def dispatch(args, store) -> dict | None:
                 method=args.method, model_path=args.model_path,
                 dataset_path=args.dataset, output_dir=args.output,
                 steps=args.steps, learning_rate=args.learning_rate,
-                group_size=args.group_size), approved=args.approve)
+                group_size=args.group_size, reward_mode=args.reward_mode), approved=args.approve)
         except ModelTrainingError as exc:
             raise ValueError(str(exc)) from None
     if args.command == "sandbox-python":
