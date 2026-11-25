@@ -76,6 +76,10 @@ Prerequisites that cannot be completed from a GitHub source-code connection:
 7. Create a controlled rollback using a previous signed revision, then exercise
    incident response and recovery before allowing external users.
 
+The nginx rate and connection limits follow the official module documentation:
+https://nginx.org/en/docs/http/ngx_http_limit_req_module.html and
+https://nginx.org/en/docs/http/ngx_http_limit_conn_module.html .
+
 The HTTP API is still single-tenant and mock/offline-only. Do **not** expose
 real LLM execution, training or arbitrary Docker code execution through
 public HTTP endpoints without further security design and review.
