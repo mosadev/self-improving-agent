@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import json
 import random
+import re
 from typing import Any
 
 from .engine import grade
@@ -30,6 +31,7 @@ class TrainingConfig:
     seed: int = 7
     max_tokens: int = 256
     group_size: int = 4
+    reward_mode: str = 'exact'
 
     def validate(self) -> None:
         if self.method not in ("sft", "grpo"):
@@ -48,6 +50,10 @@ class TrainingConfig:
             raise ModelTrainingError("token budget out of range")
         if not 2 <= self.group_size <= 8:
             raise ModelTrainingError("group size must be 2 to 8")
+        if self.reward_mode not in ("exact", "token_overlap"):
+            raise ModelTrainingError("reward_mode must be exact or token_overlap")
+        if self.reward_mode == "token_overlap" and self.method != "grpo":
+            raise ModelTrainingError("token overlap reward shaping is for RL only")
 
 
 def load_training_examples(path: str, *, method: str) -> list[dict]:
@@ -80,6 +86,25 @@ def load_training_examples(path: str, *, method: str) -> list[dict]:
     if not examples or len(examples) > 10000:
         raise ModelTrainingError("Dataset must contain 1–10,000 examples")
     return examples
+
+
+
+def _reward(text: str, example: dict, mode: str) -> float:
+    """Grounded reward: exact verifier score, optionally weak partial-credit shaping.
+
+    Partial credit is a TRAINING heuristic, not an independent correctness
+    verifier and never used to score held-out tasks.
+    """
+    exact = float(grade(text, example))
+    if exact or mode == "exact":
+        return exact
+    if "expected_number" in example:
+        expected = "FINAL ANSWER: " + str(example["expected_number"]) + " " + str(example["expected_unit"])
+    else:
+        expected = str(example["expected_text"])
+    target = re.findall(r"[a-z0-9]+", expected.casefold())
+    observed = set(re.findall(r"[a-z0-9]+", text.casefold()))
+    return 0.25 * sum(token in observed for token in target) / len(target) if target else 0.0
 
 
 def train(config: TrainingConfig, *, approved: bool = False) -> dict:
@@ -155,7 +180,7 @@ def train(config: TrainingConfig, *, approved: bool = False) -> dict:
                     tokens = sample[:, prompt_ids.size(1):]
                     text = tokenizer.decode(tokens[0], skip_special_tokens=True)
                     completions.append(tokens.detach())
-                    rewards.append(float(grade(text, example)))
+                    rewards.append(_reward(text, example, config.reward_mode))
             model.train()
             avg_reward = sum(rewards) / len(rewards)
             advantages = [r - avg_reward for r in rewards]
@@ -201,6 +226,7 @@ def train(config: TrainingConfig, *, approved: bool = False) -> dict:
         "model_path": str(Path(config.model_path).resolve()),
         "training_history": history,
         "optimizer_updates_applied": updates_applied,
+        "reward_mode": config.reward_mode,
         "caveat": "No independent held-out improvement has been established by training."
     }
     (target / "training_report.json").write_text(json.dumps(report, indent=2))
