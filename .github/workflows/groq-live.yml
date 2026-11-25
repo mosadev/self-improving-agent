@@ -33,6 +33,54 @@ jobs:
             echo "::error::Add repository Actions secret LLM_API_KEY before running live evaluation"
             exit 1
           fi
+      - name: Normalize API key and report fingerprint
+        run: |
+          python - <<'PY'
+          import hashlib, os
+          raw = os.environ["LLM_API_KEY"]
+          key = raw.strip()
+          if not key or any(c.isspace() for c in key):
+              raise SystemExit("API key is empty or contains internal whitespace")
+          print("::add-mask::" + key)
+          print("Outer whitespace removed:", raw != key)
+          print("Expected Groq prefix:", key.startswith("gsk_"))
+          print("Key fingerprint (SHA-256, first 16 hex):", hashlib.sha256(key.encode()).hexdigest()[:16])
+          with open(os.environ["GITHUB_ENV"], "a") as f:
+              f.write("LLM_API_KEY=" + key + "\n")
+          PY
+      - name: Compare curl access and response origin
+        run: |
+          python - <<'PY'
+          import os, subprocess, tempfile, pathlib, json
+          base = os.environ["LLM_BASE_URL"].rstrip("/")
+          key = os.environ["LLM_API_KEY"]
+          if any(c in key for c in ('"', '\\')):
+              raise SystemExit("Unexpected API key characters")
+          with tempfile.TemporaryDirectory() as tmp:
+              headers = pathlib.Path(tmp) / "headers"
+              body = pathlib.Path(tmp) / "body"
+              config = 'header = "Authorization: Bearer ' + key + '"\n'
+              p = subprocess.run(["curl", "--silent", "--show-error", "--max-time", "30",
+                  "--config", "-", "--dump-header", str(headers), "--output", str(body),
+                  "--write-out", "%{http_code}", base + "/models"],
+                  input=config, text=True, capture_output=True)
+              print("curl exit:", p.returncode, "HTTP:", p.stdout if p.stdout.isdigit() else "unknown")
+              h = headers.read_text(errors="replace").lower() if headers.exists() else ""
+              for name in ("cf-ray", "cf-mitigated", "x-groq-request-id", "via"):
+                  print(name + " present:", any(line.startswith(name + ":") for line in h.splitlines()))
+              print("Cloudflare server header:", any(line.startswith("server:") and "cloudflare" in line for line in h.splitlines()))
+              raw = body.read_bytes()[:65536] if body.exists() else b""
+              try:
+                  obj = json.loads(raw)
+                  print("Response is JSON:", True)
+                  print("Groq-style error object:", isinstance(obj, dict) and isinstance(obj.get("error"), dict))
+              except ValueError:
+                  print("Response is JSON:", False)
+                  print("HTML response:", b"<html" in raw.lower() or b"<!doctype html" in raw.lower())
+              for phrase in (b"cloudflare", b"access denied", b"request blocked", b"error 1010", b"error 1020"):
+                  if phrase in raw.lower():
+                      print("Response marker:", phrase.decode())
+          PY
       - name: Unit tests
         run: python -m unittest discover -s tests -v
       - name: Diagnose Groq API access
