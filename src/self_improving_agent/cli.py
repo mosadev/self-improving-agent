@@ -44,6 +44,12 @@ def main(argv: list[str] | None = None) -> int:
             sub.add_argument("--max-cases", type=int, default=100)
         else:
             sub.add_argument("--max-candidates", type=int, choices=(2, 3), default=3)
+    training = commands.add_parser("export-feedback")
+    training.add_argument("agent_id")
+    training.add_argument("--report-file", required=True)
+    training.add_argument("--dataset", required=True)
+    training.add_argument("--output", required=True)
+    training.add_argument("--approve", action="store_true")
     promote = commands.add_parser("promote")
     promote.add_argument("agent_id")
     promote.add_argument("revision")
@@ -76,6 +82,16 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.command == "inspect":
             _emit(store.get(args.spec))
+            return 0
+        if args.command == "export-feedback":
+            from .training import export_verified_dev
+            report = json.loads(Path(args.report_file).read_text())
+            tasks = json.loads(Path(args.dataset).read_text())
+            from .training import TrainingError
+            try:
+                _emit(export_verified_dev(report, tasks, args.output, approved=args.approve))
+            except TrainingError as exc:
+                raise EngineError(str(exc)) from None
             return 0
         if args.command == "promote":
             store.promote(args.agent_id, args.revision, approved=args.approve)
