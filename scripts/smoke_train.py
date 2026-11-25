@@ -13,7 +13,7 @@ from self_improving_agent.local_model import _load
 def nll(tokenizer, model, instruction: str, expected: str) -> float:
     import torch
     model.eval()
-    prefix = "Instruction:\\n" + instruction + "\\nAnswer:\\n"
+    prefix = "Instruction:\n" + instruction + "\nAnswer:\n"
     prompt_ids = tokenizer(prefix, return_tensors="pt").input_ids
     answer_ids = tokenizer(expected, add_special_tokens=False, return_tensors="pt").input_ids
     tokens = torch.cat([prompt_ids, answer_ids], dim=1)
