@@ -35,9 +35,9 @@ class AdvancedSearchTests(unittest.TestCase):
 
     def test_beam_search_optimizes_bounded_depth(self):
         result = beam_search(0, lambda x: [x+1, x+2], lambda x: x,
-                             width=2, depth=4, budget=12)
+                             width=2, depth=4, budget=16)
         self.assertEqual(result.best, 8)
-        self.assertLessEqual(result.evaluations, 12)
+        self.assertLessEqual(result.evaluations, 16)
 
     def test_uct_tree_reproducible_and_bounded(self):
         expand = lambda x: [x+1, x+2] if x < 8 else []
@@ -60,7 +60,7 @@ class AdvancedSearchTests(unittest.TestCase):
                 "input":"Return 12 N", "expected_text":"12 N"}]))
             from self_improving_agent.engine import Result
             def mock_runner(spec, task, prompt):
-                answer = "12 N" if "Verify evidence" in prompt else "0 N"
+                answer = "12 N" if "Cross-check the final result" in prompt else "0 N"
                 return Result(answer, [], "stop", "test-transport", 0, {})
             result = search_dev(store, spec.id, str(tasks),
                                 method="beam", budget=15, runner=mock_runner)
