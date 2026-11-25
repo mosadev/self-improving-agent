@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import tempfile
 
-from .dev_team import plan_issue, implement, review_pr, DevTeamError
+from .dev_team import plan_issue, implement, review_pr, revise, DevTeamError
 
 
 def add_parsers(commands):
@@ -23,6 +23,15 @@ def add_parsers(commands):
     change.add_argument("--approve", action="store_true")
     change.add_argument("--publish", action="store_true",
                         help="Push branch and open draft PR (requires --approve)")
+
+    fix = commands.add_parser("dev-revise", help="Repair approved PR after reviewed blocking findings")
+    fix.add_argument("--repo", required=True)
+    fix.add_argument("--workspace", required=True)
+    fix.add_argument("--plan", required=True)
+    fix.add_argument("--review-report", required=True)
+    fix.add_argument("--spec", default="agents/examples/live-coding.json")
+    fix.add_argument("--approve", action="store_true")
+    fix.add_argument("--publish", action="store_true", help="Push revision to existing PR branch")
 
     check = commands.add_parser("dev-review", help="Advisory GitHub PR review, never approves or merges")
     check.add_argument("--repo", required=True)
@@ -53,6 +62,10 @@ def dispatch(args) -> dict:
     if args.command == "dev-implement":
         return implement(repo, Path(args.plan), spec, Path(args.workspace),
                          approved=args.approve, publish=args.publish)
+    if args.command == "dev-revise":
+        return revise(repo, Path(args.workspace), Path(args.plan),
+                      Path(args.review_report), spec,
+                      approved=args.approve, publish=args.publish)
     if args.command == "dev-review":
         return review_pr(repo, args.pr, Path(args.plan), spec,
                          post_comment=args.post_comment)
