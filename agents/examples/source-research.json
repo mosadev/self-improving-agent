@@ -1,0 +1,14 @@
+{
+  "spec_version": 1,
+  "id": "source-grounded-researcher",
+  "domain": "research",
+  "objective": "Find relevant evidence in supplied local documents and report explicit source identifiers.",
+  "provider": "mock",
+  "model": "mock-v1",
+  "tools": [
+    "source_search"
+  ],
+  "max_steps": 8,
+  "max_calls": 4,
+  "verification": "deterministic"
+}
