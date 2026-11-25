@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from hashlib import sha256
 import json
+import os
+import tempfile
 from pathlib import Path
 
 from .code_agent import evaluate_repair_suite, real_code_generator
@@ -46,9 +48,27 @@ def dispatch(args, store) -> dict:
             raise VerificationError("No dev tasks or dev task count exceeds max-tasks")
         generate = real_code_generator(spec, allow_live=True)
         verified = lambda task, source: evaluate_code(task, source, image=args.image)
+        candidates = []
+        def save_best(task, attempt):
+            # Candidate sources are kept in the local private agent registry,
+            # never committed or promoted automatically.
+            directory = store._agent(spec.id) / "coding_candidates"
+            directory.mkdir(parents=True, exist_ok=True)
+            path = directory / (task.id + "-" + attempt.result.source_sha256[:12] + ".py")
+            with tempfile.NamedTemporaryFile("w", dir=directory,
+                                             encoding="utf-8", delete=False) as file:
+                file.write(attempt.source)
+                temp = file.name
+            os.chmod(temp, 0o600)
+            os.replace(temp, path)
+            candidates.append({"task": task.id, "source": str(path),
+                               "success": attempt.result.success,
+                               "source_sha256": attempt.result.source_sha256})
         report = evaluate_repair_suite(tasks, generate, verified,
                                        max_attempts=args.max_attempts,
-                                       max_tasks=args.max_tasks)
+                                       max_tasks=args.max_tasks,
+                                       on_best=save_best)
+        report["candidate_files"] = candidates
         report["model"] = spec.model
         report["agent_id"] = spec.id
         report["provider"] = spec.provider
