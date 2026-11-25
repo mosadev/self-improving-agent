@@ -1,0 +1,14 @@
+{
+  "spec_version": 1,
+  "id": "coding-repair-agent",
+  "domain": "software",
+  "objective": "Generate and repair standalone Python functions using independent execution feedback, within strict attempt budgets.",
+  "provider": "openai-compatible",
+  "model": "openai/gpt-oss-20b",
+  "tools": [
+    "code_review"
+  ],
+  "max_steps": 8,
+  "max_calls": 4,
+  "verification": "deterministic"
+}
