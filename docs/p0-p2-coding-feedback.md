@@ -2,7 +2,7 @@
 
 This change implements an initial working vertical slice for priorities [P0–P2](../implementation_status.md) while leaving the **2026-11-25 baseline snapshot unchanged**.
 
-**Scope:** A software task has a public objective and a separate oracle with independent inputs/expected outputs. A model generates code using the objective, and subsequent attempts receive only sanitized pass/fail summaries. Candidate code executes inside the existing restricted Docker adapter. The process is bounded, saves candidate files for human review and does not modify the repository automatically.
+**Scope:** A software task has a public objective and a separate oracle with independent inputs/expected outputs. A model generates code using the objective, and subsequent attempts receive only sanitized pass/fail summaries. **Only test arguments enter the sandbox; expected answers remain in the host-side evaluator.** Candidate code executes inside the existing restricted Docker adapter. The process is bounded, saves candidate files for human review and does not modify the repository automatically.
 
 ## New components
 
