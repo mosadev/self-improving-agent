@@ -98,6 +98,8 @@ def execute_python(
                     env=_docker_env())
                 if cgroup.stdout.strip().lower() in ("", "none"):
                     raise SandboxError("Rootless Docker requires cgroup resource enforcement")
+            except SandboxError:
+                raise
             except (OSError, subprocess.TimeoutExpired, subprocess.CalledProcessError,
                     ValueError, TypeError):
                 raise SandboxError("Cannot verify rootless Docker daemon") from None
