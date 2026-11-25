@@ -21,7 +21,7 @@ class Step:
 _ALLOWED_BIN = (ast.Add, ast.Sub, ast.Mult, ast.Div, ast.Pow)
 _ALLOWED_UNARY = (ast.UAdd, ast.USub)
 
-def calculator(expression: str) -> str:
+def calculator(expression: str, *, previous: str | None = None) -> str:
     """Evaluate decimal arithmetic from an AST, never Python eval()."""
     if not isinstance(expression, str) or len(expression) > 180:
         raise ToolError("Expression must be at most 180 characters")
@@ -39,6 +39,8 @@ def calculator(expression: str) -> str:
             return walk(node.body, depth + 1)
         if isinstance(node, ast.Constant) and type(node.value) in (int, float):
             value = Decimal(str(node.value))
+        elif isinstance(node, ast.Name) and node.id == "previous" and previous is not None:
+            value = Decimal(previous)
         elif isinstance(node, ast.UnaryOp) and isinstance(node.op, _ALLOWED_UNARY):
             child = walk(node.operand, depth + 1)
             value = child if isinstance(node.op, ast.UAdd) else -child
@@ -65,6 +67,20 @@ def calculator(expression: str) -> str:
 def run_tools(spec: Any, task: dict, *, deadline: float | None = None) -> tuple[list[Step], str | None]:
     """A task can provide an explicit calculator_expression, never arbitrary code."""
     steps: list[Step] = []
+    if "calculations" in task:
+        expressions = task["calculations"]
+        if "calculator" not in spec.tools:
+            raise ToolError("Calculator is not permitted")
+        if not isinstance(expressions, list) or not expressions or len(expressions) > spec.max_steps:
+            raise ToolError("Invalid multi-step calculation or step budget exceeded")
+        current = None
+        for expression in expressions:
+            start = monotonic()
+            if deadline is not None and start > deadline:
+                raise ToolError("Time budget exceeded")
+            current = calculator(expression, previous=current)
+            steps.append(Step("calculator", current, int((monotonic() - start) * 1000)))
+        return steps, current
     expr = task.get("calculator_expression")
     if expr is None and "source_query" in task:
         if "source_search" not in spec.tools:
