@@ -25,14 +25,16 @@ its YAML definition.
 `sandbox-validation.yml` pulls a Python image on an ephemeral GitHub runner,
 resolves a pinned image digest and executes inside the actual container. Its
 probes check *observed* uid, external-network prohibition, read-only root and
-source mounts, NoNewPrivs and zero effective capabilities. A failed probe
+source mounts, NoNewPrivs, zero effective capabilities and attempted output floods. A failed probe
 fails CI; results are uploaded as artifacts.
 
 GitHub Actions uses a **rootful Docker daemon** for this CI experiment, so the
 test explicitly opts out of the production rootless gate. This exemption
 **must not** be used when running arbitrary user-submitted code in production.
-The CLI `sandbox-python` now requires rootless Docker unless the calling
-program explicitly supplies the test-only waiver. A passing probe is not a
+The CLI `sandbox-python` now requires rootless Docker. It also limits Docker
+client host-side output file size, avoids unbounded pipe capture and attempts
+to clean up timed-out or failed containers. The CI probe intentionally opts
+out of the rootless-only check, using a separate test runner exception. A passing probe is not a
 penetration test or container escape assessment. Perform host kernel, image
 signature/digest, seccomp/AppArmor, privileged-daemon, data exfiltration,
 resource exhaustion, and destructive-input reviews separately.
