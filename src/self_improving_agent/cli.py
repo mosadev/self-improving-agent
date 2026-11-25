@@ -84,7 +84,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     store = AgentStore(args.state_dir)
     try:
-        if args.command in ("dev-plan", "dev-implement", "dev-review"):
+        if args.command in ("dev-plan", "dev-implement", "dev-review", "dev-revise"):
             _emit(dispatch_dev_team(args))
             return 0
         if args.command in ("repair-code", "evaluate-code"):
