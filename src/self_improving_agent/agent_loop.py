@@ -8,7 +8,7 @@ import os
 from time import monotonic
 from typing import Callable
 
-from .engine import EngineError, _request_live
+from .engine import EngineError
 from .evidence import source_search, static_code_review
 from .runtime import ToolError, calculator
 from .specs import AgentSpec
@@ -36,7 +36,7 @@ _TOOL_SCHEMAS = {
 }
 
 def tool_response(name: str, args: object, spec: AgentSpec, task: dict) -> object:
-    if name not in spec.tools or name not in _TOOL_SCHEMAS:
+    if not isinstance(name, str) or name not in spec.tools or name not in _TOOL_SCHEMAS:
         raise ToolError("Requested tool is not allowlisted")
     if not isinstance(args, dict):
         raise ToolError("Tool arguments must be an object")
@@ -129,7 +129,13 @@ def _transport_live(spec: AgentSpec, messages: list[dict], tools: list[dict]) ->
         raise EngineError("Valid HTTPS LLM_BASE_URL and LLM_API_KEY required")
     if any(ord(c) < 33 or ord(c) > 126 or c in ('"', '\\') for c in key):
         raise EngineError("Invalid key format")
-    payload = {"model": spec.model, "temperature": 0, "max_tokens": 512,
+    import time
+    delay = float(os.environ.get("LLM_REQUEST_DELAY_SECONDS", "0"))
+    if not 0 <= delay <= 30:
+        raise EngineError("LLM request delay must be within 0..30 seconds")
+    if delay:
+        time.sleep(delay)
+    payload = {"model": spec.model, "temperature": 0, "max_tokens": 1024,
                "messages": messages}
     if tools:
         payload["tools"] = tools
