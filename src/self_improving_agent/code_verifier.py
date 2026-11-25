@@ -101,7 +101,9 @@ def _harness(source: str, task: CodingTask, nonce: str) -> str:
 
     No imports or local files outside the container are exposed to candidate.
     """
-    data = json.dumps(list(task.cases), ensure_ascii=True)
+    # Only test inputs cross the sandbox boundary; expected outputs stay outside.
+    data = json.dumps([{"args": c["args"], "kwargs": c["kwargs"]}
+                       for c in task.cases], ensure_ascii=True)
     return (source + "\n\n"
             + "import json as _verify_json\n"
             + "_verify_cases = _verify_json.loads(" + repr(data) + ")\n"
@@ -110,11 +112,9 @@ def _harness(source: str, task: CodingTask, nonce: str) -> str:
             + "    try:\n"
             + "        _verify_actual = " + task.entrypoint
             + "(*_verify_case['args'], **_verify_case['kwargs'])\n"
-            + "        _verify_pass = type(_verify_actual) is type(_verify_case['expected'])"
-            + " and _verify_actual == _verify_case['expected']\n"
-            + "        _verify_results.append({'passed': bool(_verify_pass), 'error': None})\n"
+            + "        _verify_results.append({'value': _verify_actual, 'error': None})\n"
             + "    except Exception as _verify_exc:\n"
-            + "        _verify_results.append({'passed': False, 'error': type(_verify_exc).__name__})\n"
+            + "        _verify_results.append({'value': None, 'error': type(_verify_exc).__name__})\n"
             + "print(" + repr("__CODE_VERIFIER_" + nonce + "__")
             + " + _verify_json.dumps(_verify_results, separators=(',', ':')))\n")
 
@@ -150,17 +150,23 @@ def evaluate_code(
         rows = json.loads(summaries[0])
         if not isinstance(rows, list) or len(rows) != len(task.cases):
             raise ValueError()
-        if any(not isinstance(x, dict) or set(x) != {"passed", "error"}
-               or type(x["passed"]) is not bool
-               or (x["error"] is not None and not isinstance(x["error"], str))
+        if any(not isinstance(x, dict) or set(x) != {"value", "error"}
+               or (x["error"] is not None and
+                   (not isinstance(x["error"], str) or len(x["error"]) > 80))
                for x in rows):
             raise ValueError()
     except (ValueError, TypeError):
         return CodeResult(task.id, 0, len(task.cases), False, "malformed_verifier_output", (), digest)
-    passed = sum(row["passed"] for row in rows)
-    return CodeResult(task.id, passed, len(rows), passed == len(rows),
-                      "none" if passed == len(rows) else "assertion_or_exception",
-                      tuple(rows), digest)
+    checked = []
+    for row, case in zip(rows, task.cases):
+        ok = (row["error"] is None and
+              type(row["value"]) is type(case["expected"]) and
+              row["value"] == case["expected"])
+        checked.append({"passed": bool(ok), "error": row["error"]})
+    passed = sum(row["passed"] for row in checked)
+    return CodeResult(task.id, passed, len(checked), passed == len(checked),
+                      "none" if passed == len(checked) else "assertion_or_exception",
+                      tuple(checked), digest)
 
 
 def wilson_interval(successes: int, trials: int, *, z: float = 1.96) -> tuple[float, float]:
