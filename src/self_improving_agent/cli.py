@@ -42,6 +42,7 @@ def main(argv: list[str] | None = None) -> int:
             sub.add_argument("--release-check", action="store_true",
                              help="Explicit acknowledgement for protected test evaluation")
             sub.add_argument("--max-cases", type=int, default=100)
+            sub.add_argument("--revision", help="Evaluate an immutable candidate before promoting")
         else:
             sub.add_argument("--max-candidates", type=int, choices=(2, 3), default=3)
     training = commands.add_parser("export-feedback")
@@ -54,6 +55,7 @@ def main(argv: list[str] | None = None) -> int:
     promote.add_argument("agent_id")
     promote.add_argument("revision")
     promote.add_argument("--approve", action="store_true")
+    promote.add_argument("--reviewed-report", help="Human-reviewed candidate test report")
     rollback = commands.add_parser("rollback")
     rollback.add_argument("agent_id")
     rollback.add_argument("--approve", action="store_true")
@@ -94,7 +96,15 @@ def main(argv: list[str] | None = None) -> int:
                 raise EngineError(str(exc)) from None
             return 0
         if args.command == "promote":
-            store.promote(args.agent_id, args.revision, approved=args.approve)
+            if not args.approve or not args.reviewed_report:
+                raise StoreError("Promotion requires --approve and --reviewed-report")
+            reviewed = json.loads(Path(args.reviewed_report).read_text())
+            if (reviewed.get("split") != "test" or reviewed.get("revision") != args.revision
+                    or reviewed.get("domain") != store.get(args.agent_id, args.revision)["spec"]["domain"]
+                    or reviewed.get("count", 0) < 1):
+                raise StoreError("Reviewed test report does not match candidate revision")
+            # Human review is still essential: passing one test alone is not a safety proof.
+            store.promote(args.agent_id, args.revision, approved=True)
             _emit(store.state(args.agent_id))
             return 0
         if args.command == "rollback":
@@ -126,7 +136,8 @@ def main(argv: list[str] | None = None) -> int:
             EpisodicMemory(store._agent(args.agent_id) / "memory.json").clear()
             _emit({"memory_cleared": args.agent_id})
             return 0
-        manifest = store.get(args.agent_id)
+        requested_revision = args.revision if args.command == "evaluate" else None
+        manifest = store.get(args.agent_id, requested_revision)
         spec = AgentSpec.from_dict(manifest["spec"])
         prompt = manifest["prompt"]
         if args.command == "run":
@@ -144,7 +155,8 @@ def main(argv: list[str] | None = None) -> int:
             tasks = load_tasks(args.dataset, split=args.split, domain=spec.domain)
             report = evaluate(spec, tasks, prompt=prompt, split=args.split,
                               allow_live=args.allow_live, max_cases=args.max_cases)
-            path = store.save_report(args.agent_id, "evaluate-" + args.split, report)
+            report["revision"] = manifest["revision"]
+            path = store.save_report(args.agent_id, "evaluate-" + args.split + "-" + manifest["revision"], report)
             _emit({"score": report["score"], "passed": report["passed"],
                    "count": report["count"], "report": str(path),
                    "warning": report["warning"]})
