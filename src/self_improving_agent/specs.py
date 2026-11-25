@@ -49,11 +49,11 @@ class AgentSpec:
             raise SpecError("spec_version must be 1")
         if not isinstance(obj["id"], str) or not _ID.fullmatch(obj["id"]):
             raise SpecError("id must be a lowercase slug (3-64 chars)")
-        if obj["domain"] not in _DOMAINS:
+        if not isinstance(obj["domain"], str) or obj["domain"] not in _DOMAINS:
             raise SpecError("Unsupported domain")
         if not isinstance(obj["objective"], str) or not (10 <= len(obj["objective"].strip()) <= 1000):
             raise SpecError("objective must be 10-1000 characters")
-        if obj["provider"] not in _PROVIDERS:
+        if not isinstance(obj["provider"], str) or obj["provider"] not in _PROVIDERS:
             raise SpecError("Unsupported provider")
         if not isinstance(obj["model"], str) or not obj["model"].strip() or len(obj["model"]) > 128:
             raise SpecError("model must be a nonempty model identifier")
@@ -68,7 +68,7 @@ class AgentSpec:
                 raise SpecError(f"{field} must be an integer between 1 and 100")
         if obj["max_calls"] > obj["max_steps"]:
             raise SpecError("max_calls cannot exceed max_steps")
-        if obj["verification"] not in ("numeric", "deterministic", "lexical"):
+        if not isinstance(obj["verification"], str) or obj["verification"] not in ("numeric", "deterministic", "lexical"):
             raise SpecError("Unsupported verifier")
         if obj["domain"] == "engineering" and obj["verification"] == "lexical":
             raise SpecError("Engineering agents require numeric or deterministic verification")
