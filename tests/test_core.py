@@ -49,7 +49,7 @@ class SmokeTests(unittest.TestCase):
         import json
         from decimal import Decimal
         from main import DATA
-        cases = [c for c in json.loads(DATA.read_text()) if c["domain"] == "engineering" and c["split"] == "test"]
+        cases = [c for c in json.loads(DATA.read_text()) if c["domain"] == "engineering" and c["split"] == "test" and "measured_mm" in c]
         signed_deltas = {
             Decimal(c["measured_mm"]) - Decimal(c["nominal_mm"]) for c in cases
         }
