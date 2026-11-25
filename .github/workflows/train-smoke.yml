@@ -1,12 +1,19 @@
 name: Optional local-model training smoke
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'src/self_improving_agent/model_training.py'
+      - 'src/self_improving_agent/local_model.py'
+      - 'scripts/smoke_train.py'
+      - '.github/workflows/train-smoke.yml'
+      - 'pyproject.toml'
 permissions:
   contents: read
 jobs:
   training-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
