@@ -1,0 +1,7 @@
+{
+  "id": "sample-code",
+  "domain": "software",
+  "split": "dev",
+  "input": "Review this Python code.",
+  "code": "def area(width, height):\n    return width * height\n"
+}
