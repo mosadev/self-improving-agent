@@ -255,7 +255,10 @@ def review_pr(repo: Path, number: int, plan_path: Path, spec_path: Path,
         raise DevTeamError("Invalid PR number")
     plan = load_plan(plan_path)
     info = json.loads(gh(["gh", "pr", "view", str(number), "--json",
-                          "title,body,url,headRefOid"], cwd=repo))
+                          "title,body,url,headRefOid,headRefName"], cwd=repo))
+    approved_branch = f"agent/issue-{plan['issue']}-{plan['base_commit'][:8]}"
+    if info.get("headRefName") != approved_branch:
+        raise DevTeamError("Pull request branch does not match approved feature plan")
     diff = gh(["gh", "pr", "diff", str(number)], cwd=repo)
     if len(diff.encode()) > 35000:
         raise DevTeamError("PR diff exceeds model review limit")
