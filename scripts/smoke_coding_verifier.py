@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import json
 from self_improving_agent.code_verifier import CodingTask, evaluate_code
+from self_improving_agent.code_agent import repair_task
 from self_improving_agent.sandbox import execute_python
 
 
@@ -32,8 +33,21 @@ def main() -> None:
                           image=args.image, runner=sandbox)
     assert not broken.success and broken.passed < broken.total, broken
     assert fixed.success and fixed.passed == fixed.total, fixed
+    generated = []
+    def repair_generator(prompt, feedback, previous):
+        generated.append({"feedback": feedback, "previous": previous is not None})
+        return ("def add_two(a,b):\\n    return a - b" if previous is None
+                else "def add_two(a,b):\\n    return a + b")
+    outcome = repair_task(
+        task, repair_generator,
+        lambda t,source: evaluate_code(t, source, image=args.image, runner=sandbox),
+        max_attempts=3)
+    assert outcome.baseline_passed == 1 and outcome.best_passed == 3, outcome
+    assert len(outcome.attempts) == 2 and generated[1]["previous"], generated
     print(json.dumps({"image": args.image, "baseline_passed": broken.passed,
-                      "repaired_passed": fixed.passed, "total": fixed.total,
+                      "repaired_passed": fixed.passed, "total": fixed.total, "repair_attempts": len(outcome.attempts),
+                      "repair_loop_baseline_passed": outcome.baseline_passed,
+                      "repair_loop_best_passed": outcome.best_passed,
                       "runner": "Docker rootful CI exception" if args.ci_rootful_docker else "Docker rootless",
                       "warning": "Fixed example is scripted; not AI learning evidence."}, indent=2))
 
