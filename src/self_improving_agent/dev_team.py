@@ -270,8 +270,9 @@ def review_pr(repo: Path, number: int, plan_path: Path, spec_path: Path,
         json.dumps({"approved_plan": plan["plan"], "diff": diff,
                     "title": info.get("title"), "body": info.get("body")}),
         model_call=model_call))
-    report.update(pr=number, pr_url=info.get("url"), head_sha=info.get("headRefOid"),
-                  "verified_ci": False, "human_review_required": True)
+    report.update({"pr": number, "pr_url": info.get("url"),
+                   "head_sha": info.get("headRefOid"), "verified_ci": False,
+                   "human_review_required": True})
     if post_comment:
         message = "Automated advisory review (not approval):\n\n" + report["verdict"] + \
                   "\n\n" + report["summary"] + "\n" + "\n".join(
