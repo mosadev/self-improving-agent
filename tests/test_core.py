@@ -29,14 +29,17 @@ class SmokeTests(unittest.TestCase):
         cases = json.loads(DATA.read_text())
         engineering = [c for c in cases if c["domain"] == "engineering"]
         heldout = [c for c in engineering if c["split"] == "test"]
-        self.assertEqual(len(heldout), 50)
+        self.assertEqual(len(heldout), 75)
         self.assertEqual(len({c["id"] for c in heldout}), 50)
         self.assertEqual(len({c["input"] for c in heldout}), 50)
-        self.assertEqual(sum(c["must_contain"][0] == "PASS" for c in heldout), 25)
-        self.assertEqual(sum(c["must_contain"][0] == "FAIL" for c in heldout), 25)
+        tolerance_cases = [c for c in heldout if "measured_mm" in c]
+        self.assertEqual(len(tolerance_cases), 50)
+        self.assertEqual(sum(c["must_contain"][0] == "PASS" for c in tolerance_cases), 25)
+        self.assertEqual(sum(c["must_contain"][0] == "FAIL" for c in tolerance_cases), 25)
         dev_inputs = {c["input"] for c in engineering if c["split"] != "test"}
         for case in heldout:
             self.assertNotIn(case["input"], dev_inputs)
+        for case in tolerance_cases:
             measurement = Decimal(case["measured_mm"])
             nominal = Decimal(case["nominal_mm"])
             tolerance = Decimal(case["tolerance_mm"])
@@ -54,6 +57,30 @@ class SmokeTests(unittest.TestCase):
         self.assertTrue(any(delta > 0 for delta in signed_deltas))
         self.assertTrue(any(Decimal(c["measured_mm"]) - Decimal(c["nominal_mm"]) == Decimal(c["tolerance_mm"]) for c in cases))
         self.assertTrue(any(Decimal(c["nominal_mm"]) - Decimal(c["measured_mm"]) == Decimal(c["tolerance_mm"]) for c in cases))
+    def test_advanced_engineering_dataset(self):
+        import json
+        from main import DATA
+        cases = [c for c in json.loads(DATA.read_text()) if c["domain"] == "engineering" and c["split"] == "test" and "expected_number" in c]
+        self.assertEqual(len(cases), 25)
+        for category in ("unit-conversion", "tolerance-stackup", "dimensional-analysis", "safety-factor", "multi-step"):
+            self.assertEqual(sum(c["category"] == category for c in cases), 5)
+        for case in cases:
+            self.assertIn("FINAL ANSWER:", case["input"])
+            self.assertEqual(
+                verify("Reasoning.\\nFINAL ANSWER: " + case["expected_number"] + " " + case["expected_unit"], case),
+                1.0, case["id"])
+            self.assertEqual(verify("FINAL ANSWER: 999999 " + case["expected_unit"], case), 0.0, case["id"])
+    def test_numeric_verifier_rejects_wrong_unit_and_bait(self):
+        case = {"expected_number": "25", "expected_unit": "m/s", "abs_tolerance": "0.001"}
+        self.assertEqual(verify("90 km/h = 25 m/s", case), 0.0)
+        self.assertEqual(verify("FINAL ANSWER: 25 km/h", case), 0.0)
+        self.assertEqual(verify("FINAL ANSWER: 25 m/s", case), 1.0)
+        self.assertEqual(verify("FINAL ANSWER: 25 m/s\\nFINAL ANSWER: 25 m/s", case), 0.0)
+        self.assertEqual(verify("FINAL ANSWER: 25.1 m/s", case), 0.0)
+    def test_numeric_verifier_tolerance(self):
+        case = {"expected_number": "2513.274", "expected_unit": "N", "abs_tolerance": "0.1"}
+        self.assertEqual(verify("FINAL ANSWER: 2513.3 N", case), 1.0)
+        self.assertEqual(verify("FINAL ANSWER: 2513.5 N", case), 0.0)
     def test_dev_case(self): self.assertEqual(len(evaluate("engineering")["cases"]),1)
     def test_all_domains(self):
         for d in DOMAINS: self.assertEqual(len(evaluate(d)["cases"]),1)
