@@ -130,6 +130,33 @@ class FactoryIntegrationTests(unittest.TestCase):
         self.assertEqual(call("promote", self.eng.id, "aaaaaaaaaaaa")[0], 2)
         self.assertEqual(call("memory-clear", self.eng.id)[0], 2)
 
+    def test_multi_step_tool_plan_with_budget(self):
+        task = json.loads((TASKS / "multistep_task.json").read_text())
+        result = execute(self.eng, task, prompt="Use a calculator.")
+        self.assertEqual(len([x for x in result.trace if x["kind"] == "calculator"]), 2)
+        self.assertEqual(evaluate(self.eng, [task], prompt="Use a calculator.", split="dev")["score"], 1.0)
+        exhausted = AgentSpec.from_dict({**self.eng.manifest(), "max_steps": 1, "max_calls": 1})
+        with self.assertRaises(ToolError):
+            execute(exhausted, task, prompt="Use a calculator.")
+
+    def test_verified_training_export_is_opt_in_and_dev_only(self):
+        from self_improving_agent.training import TrainingError, export_verified_dev
+        task = json.loads((TASKS / "calculator_task.json").read_text())
+        report = {"provider": "openai-compatible", "split": "dev",
+                  "cases": [{"id": task["id"], "score": 1.0,
+                             "answer": "FINAL ANSWER: 12000 N", "finish_reason": "stop"}]}
+        target = Path(self.dir.name) / "samples.jsonl"
+        with self.assertRaises(TrainingError):
+            export_verified_dev(report, [task], target)
+        exported = export_verified_dev(report, [task], target, approved=True)
+        self.assertEqual(exported["verified_examples"], 1)
+        self.assertIn("source", target.read_text())
+        with self.assertRaises(TrainingError):
+            export_verified_dev({**report, "split": "test"}, [task], target, approved=True)
+        with self.assertRaises(TrainingError):
+            export_verified_dev({**report, "provider": "mock"}, [task], target, approved=True)
+        with self.assertRaises(TrainingError):
+            export_verified_dev(report, [{**task, "split": "test"}], target, approved=True)
     def test_no_unapproved_remote_call(self):
         real = AgentSpec.from_dict({
             **self.eng.manifest(), "provider":"openai-compatible", "model":"test-model"})
