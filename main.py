@@ -14,12 +14,37 @@ def solve(task,provider="mock",prompt="baseline"):
     if not all((url,model,key)): raise ValueError("Set LLM_BASE_URL, LLM_MODEL, LLM_API_KEY")
     if parsed.scheme!="https" or not parsed.netloc or parsed.username or parsed.password or parsed.query or parsed.fragment: raise ValueError("HTTPS endpoint required")
     payload=json.dumps({"model":model,"temperature":0,"messages":[{"role":"system","content":PROMPTS[prompt]},{"role":"user","content":task}]}).encode()
-    req=urllib.request.Request(url+"/chat/completions",data=payload,headers={"Content-Type":"application/json","Authorization":"Bearer "+key},method="POST")
-    try:
-        with urllib.request.urlopen(req,timeout=45) as response: result=json.load(response)
-    except urllib.error.HTTPError as exc:
-        # Avoid logging provider response bodies or request metadata.
-        raise RuntimeError(f'LLM API returned HTTP {exc.code}; check provider permissions and model access.') from None
+    # curl works from GitHub Actions where urllib has returned HTTP 403.
+    # Keep credentials out of command-line arguments and diagnostic output.
+    import subprocess, tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        config = root / "curl.conf"
+        data = root / "request.json"
+        response = root / "response.json"
+        if any(ord(c) < 33 or ord(c) > 126 or c in ('"', '\\') for c in key):
+            raise ValueError("Invalid API key format")
+        config.write_text('header = "Authorization: Bearer ' + key + '"\n')
+        data.write_bytes(payload)
+        os.chmod(config, 0o600)
+        os.chmod(data, 0o600)
+        command = [
+            "curl", "--silent", "--show-error", "--max-time", "45",
+            "--config", str(config), "--request", "POST",
+            "--header", "Content-Type: application/json",
+            "--data-binary", "@" + str(data),
+            "--output", str(response), "--write-out", "%{http_code}",
+            url + "/chat/completions"
+        ]
+        try:
+            completed = subprocess.run(command, capture_output=True, text=True, timeout=50)
+        except (OSError, subprocess.TimeoutExpired):
+            raise RuntimeError("LLM transport failed") from None
+        if completed.returncode != 0:
+            raise RuntimeError(f"LLM transport failed (curl exit {completed.returncode})")
+        if completed.stdout.strip() != "200":
+            raise RuntimeError(f"LLM API returned HTTP {completed.stdout.strip()}; check provider permissions and model access.")
+        result = json.loads(response.read_text())
     return result["choices"][0]["message"]["content"]
 def verify(output,case):
     """Exact-term proxy, not semantic correctness."""
