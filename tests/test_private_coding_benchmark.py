@@ -27,11 +27,11 @@ def sample_dataset(path: Path, *, count: int = 12):
         common = {"id": task_id, "prompt": prompt,
                   "entrypoint": fn, "category": "software"}
         dev.append({**common, "split": "dev", "cases": [
-            {"args": [1, number], "kwargs": {}, "expected": number+1},
-            {"args": [-1, number], "kwargs": {}, "expected": number-1},
+            {"args": [1, number+1], "kwargs": {}, "expected": number+2},
+            {"args": [-1, number+1], "kwargs": {}, "expected": number},
         ]})
         test.append({**common, "split": "test", "cases": [
-            {"args": [a, number], "kwargs": {}, "expected": a+number}
+            {"args": [a, number+1], "kwargs": {}, "expected": a+number+1}
             for a in (-12, 2, 34, 1001, -300)
         ]})
     dev_file, holdout_file, manifest_file = (
