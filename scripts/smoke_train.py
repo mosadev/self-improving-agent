@@ -81,7 +81,7 @@ def main() -> None:
         }) + "\n")
         rl_result = train(TrainingConfig(
             "grpo", str(model_root), str(rl),
-            str(root / "rl-output"), steps=2, max_tokens=64, group_size=8, reward_mode="token_overlap",
+            str(root / "rl-output"), steps=2, max_tokens=64, group_size=8, reward_mode="token_overlap"),
             approved=True)
         assert Path(rl_result["adapter_path"]).is_dir()
         _load(str(model_root), rl_result["adapter_path"])
