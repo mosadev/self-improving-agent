@@ -21,6 +21,7 @@ jobs:
     env:
       LLM_BASE_URL: https://api.groq.com/openai/v1
       LLM_MODEL: openai/gpt-oss-20b
+      LLM_REQUEST_DELAY_SECONDS: '2.2'
       LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
     steps:
       - uses: actions/checkout@v6
@@ -93,7 +94,7 @@ jobs:
           import json, os, pathlib
           p=pathlib.Path('results')/(os.environ['DOMAIN']+'_live.json')
           r=json.loads(p.read_text())
-          print(json.dumps({'domain':r['domain'],'provider':r['provider'],'selected_prompt':r['selected_prompt'],'dev_scores':r['dev_scores'],'heldout_test_score':r['test_score']},indent=2))
+          print(json.dumps({'domain':r['domain'],'provider':r['provider'],'selected_prompt':r['selected_prompt'],'dev_scores':r['dev_scores'],'heldout_test_score':r['test_score'],'heldout_case_count':len(r['test_cases']),'heldout_passed':sum(c['score']==1.0 for c in r['test_cases'])},indent=2))
           PY
       - uses: actions/upload-artifact@v6
         if: always()
