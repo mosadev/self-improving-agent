@@ -18,6 +18,18 @@ DIGEST = "python@sha256:" + "a" * 64
 
 
 class ReleaseSecurityTests(unittest.TestCase):
+    def test_reinforcement_reward_shaping_is_explicit_and_bounded(self):
+        from self_improving_agent.model_training import _reward, TrainingConfig, ModelTrainingError
+        case = {"expected_number": "4", "expected_unit": "1", "abs_tolerance": "0"}
+        self.assertEqual(_reward("FINAL ANSWER: 4 1", case, "exact"), 1.0)
+        self.assertEqual(_reward("random words", case, "exact"), 0.0)
+        partial = _reward("the answer is 4", case, "token_overlap")
+        self.assertGreater(partial, 0)
+        self.assertLess(partial, 1)
+        self.assertEqual(_reward("FINAL ANSWER: 4 1", case, "token_overlap"), 1.0)
+        with self.assertRaises(ModelTrainingError):
+            TrainingConfig("sft", "a", "b", "c", reward_mode="token_overlap").validate()
+
     def test_live_probes_cover_six_protections(self):
         self.assertEqual(set(PROBES), {
             "non_root", "no_network", "read_only_rootfs",
