@@ -45,11 +45,22 @@ roles and distinct prompts, but not fine-tuned or independent foundation models.
    approved plan. Without --post-comment it prints JSON locally only.
 
     agent-factory dev-review --repo /path/to/cloned-project \
-      --plan /tmp/issue-42-plan.json --pr 55 --post-comment
+      --plan /tmp/issue-42-plan.json --pr 55 \
+      > /tmp/pr-55-review.json
 
-6. A human (or a separate explicitly approved iterative repair workflow) must
-   address review findings and approve final merge. There is NO auto-merge,
-   no GitHub review approval API call, and no default automatic comment posting.
+6. If the review requests changes, inspect the JSON and explicitly authorize
+   a bounded revision (at most two corrections). The revision requires the
+   review's head SHA to equal the current worktree commit.
+
+    agent-factory dev-revise --repo /path/to/cloned-project \
+      --workspace /tmp/feature-issue-42 \
+      --plan /tmp/issue-42-plan.json \
+      --review-report /tmp/pr-55-review.json \
+      --approve --publish
+
+7. Rerun CI and the reviewer against the new PR commit. A human decides final
+   approval and merge. There is NO auto-merge, no GitHub review approval API
+   call, and no default automatic comment posting.
 
 ## Built-in safety constraints
 
@@ -68,8 +79,8 @@ roles and distinct prompts, but not fine-tuned or independent foundation models.
 
 ## Known limitations / next engineering milestone
 
-- This implementation is a single bounded plan → patch → PR → advisory review
-  lifecycle, NOT automatic multi-round review-to-repair orchestration.
+- This implementation supports an explicitly approved correction loop after
+  review, but NOT unattended multi-round orchestration or auto-fixes.
 - It uses a bounded file snapshot and complete replacements, not arbitrary
   multi-file patch hunks or full source search/architecture understanding.
 - Human operators need to verify generated tests in an isolated CI environment.
