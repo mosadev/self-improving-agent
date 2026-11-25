@@ -77,6 +77,15 @@ class SmokeTests(unittest.TestCase):
         self.assertEqual(verify("FINAL ANSWER: 25 m/s", case), 1.0)
         self.assertEqual(verify("FINAL ANSWER: 25 m/s\nFINAL ANSWER: 25 m/s", case), 0.0)
         self.assertEqual(verify("FINAL ANSWER: 25.1 m/s", case), 0.0)
+    def test_numeric_verifier_terminal_punctuation_and_superscript_units(self):
+        case = {"expected_number": "0.03", "expected_unit": "m^2", "abs_tolerance": "0.00001"}
+        self.assertEqual(verify("Area = 30,000 mm².\nFINAL ANSWER: 0.03 m²", case), 1.0)
+        self.assertEqual(verify("FINAL ANSWER: 0.03 m^2.", case), 1.0)
+        self.assertEqual(verify("FINAL ANSWER: 0.03 cm².", case), 0.0)
+        self.assertEqual(verify("FINAL ANSWER: 0.3 m².", case), 0.0)
+        scalar = {"expected_number": "2750", "expected_unit": "mm", "abs_tolerance": "0.001"}
+        self.assertEqual(verify("FINAL ANSWER: 2750 mm.", scalar), 1.0)
+        self.assertEqual(verify("FINAL ANSWER: 2750 mm; extra", scalar), 0.0)
     def test_numeric_verifier_tolerance(self):
         case = {"expected_number": "2513.274", "expected_unit": "N", "abs_tolerance": "0.1"}
         self.assertEqual(verify("FINAL ANSWER: 2513.3 N", case), 1.0)
