@@ -1,0 +1,2 @@
+{"split":"train","instruction":"Convert 12 kN to N. End with FINAL ANSWER: <number> N.","expected_number":"12000","expected_unit":"N","abs_tolerance":"0","task_id":"demo-conversion"}
+{"split":"train","instruction":"What is 2 plus 2? End with FINAL ANSWER: <number> 1.","expected_number":"4","expected_unit":"1","abs_tolerance":"0","task_id":"demo-addition"}

@@ -75,9 +75,16 @@ def main(argv: list[str] | None = None) -> int:
     memory = commands.add_parser("memory-clear")
     memory.add_argument("agent_id")
     memory.add_argument("--approve", action="store_true")
+    from .advanced_cli import add_parsers, dispatch
+    add_parsers(commands)
     args = parser.parse_args(argv)
     store = AgentStore(args.state_dir)
     try:
+        if args.command in ("train-model", "sandbox-python", "serve", "search", "execute-plan"):
+            outcome = dispatch(args, store)
+            if outcome is not None:
+                _emit(outcome)
+            return 0
         if args.command in ("validate", "create") or (args.command == "inspect" and Path(args.spec).is_file()):
             spec = load_spec(args.spec)
             if args.command == "validate":

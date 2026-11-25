@@ -1,0 +1,2 @@
+{"split":"train","instruction":"Convert 12 kN to N. Answer in one line.","verified_response":"FINAL ANSWER: 12000 N","verified":true,"task_id":"demo-conversion","source":"synthetic-educational-demo"}
+{"split":"train","instruction":"Calculate 2 + 2. Answer in one line.","verified_response":"FINAL ANSWER: 4 1","verified":true,"task_id":"demo-addition","source":"synthetic-educational-demo"}

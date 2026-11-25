@@ -1,0 +1,31 @@
+[
+  {
+    "id": "convert",
+    "tool": "calculator",
+    "arguments": {
+      "expression": "12*1000"
+    }
+  },
+  {
+    "id": "divide",
+    "tool": "calculator",
+    "arguments": {
+      "expression": "previous/4",
+      "previous_step": "convert"
+    },
+    "requires": [
+      "convert"
+    ]
+  },
+  {
+    "id": "verify",
+    "tool": "calculator",
+    "arguments": {
+      "expression": "previous+0",
+      "previous_step": "divide"
+    },
+    "requires": [
+      "divide"
+    ]
+  }
+]

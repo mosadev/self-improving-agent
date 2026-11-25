@@ -1,6 +1,6 @@
 # PLAN — Self-Improving Agent Factory
 
-Status: **Phase 0 implemented in draft PR #1; partial working slices of Waves B–E implemented in draft PR #2; comprehensive course coverage remains in progress**  
+Status: **PR #1 foundation + PR #2 agent prototype + PR #3 advanced research implementation are open and unmerged; local-model training and production safety verification remain outstanding**  
 Repository: [mosadev/self-improving-agent](https://github.com/mosadev/self-improving-agent)  
 Course basis: [Stanford CS329A — Self-Improving AI Agents (Autumn 2025)](https://cs329a.stanford.edu/)  
 Local course-kit location supplied by the project owner: `~/Documents/courses/stanford_cs329a_local_course_kit/stanford_cs329a_local`
@@ -139,6 +139,22 @@ The lecture mappings below reference the **official syllabus topics**, not unver
 **Not implemented and not to be claimed complete:** general open-ended mutation or verifier-guided beam/MCTS, full long-horizon LLM planner, tool isolation by hardened containers, robust executable grading for software/research, trained memory/RL model, production API/dashboard, live-model generalization evidence for the new factory. These require separate PRs, realistic benchmarks and security review. Refer to [docs/waves-b-e.md](docs/waves-b-e.md) for commands and limitation matrix.
 
 **Revised next PR sequence:** after reviewing PR #2, add (i) independently tested executable verifiers and better datasets; (ii) test-time search/planning and recovery loops; (iii) optional SFT/RL experiments with licensed datasets and compute; (iv) production isolation, policies and observability. Do **not** skip the gates simply because a proof-of-concept module exists.
+
+## 4C. Advanced research implementation checkpoint (draft PR #3)
+
+[PR #3: Advanced CS329A capabilities](https://github.com/mosadev/self-improving-agent/pull/3), stacked on PR #2. The [advanced setup and limitations](docs/advanced-course.md) describe the executable commands, security controls and required validation.
+
+| Course-aligned topic | Added code / algorithm | Current evidence | Remaining gate |
+|---|---|---|---|
+| Test-time scaling | Best-of-N, beam search and UCT-style tree search, dev-only prompt mutator | Deterministic algorithm tests | Compare against baseline on new, immutable real-model tasks |
+| Multi-step planning | Dependency ordering, tool observation checks, retries and replanning | Recovery and budget tests | Real long-horizon environment / dynamic planner evaluation |
+| Train-time scaling | Local LoRA supervised cross-entropy and group-relative policy-gradient optimization (REINFORCE variant, not full GRPO) | Training-data validation and explicit opt-in tests | Run local checkpoint training, inspect gradient/adapters and quantify fresh held-out gains |
+| Code execution safety | No-network, non-root, read-only, resource-limited digest-pinned Docker invocation; fail closed without Docker | Command-construction and failure tests | Actual daemon runtime test, image audit, VM-level isolation for hostile workloads |
+| Product API/UI | Token-authenticated 127.0.0.1 HTTP service, create/list/run endpoints, safe static browser dashboard | Local HTTP auth/input tests | TLS, identity/tenancy, durable rate limiting, operational observability and security review |
+
+**Do not equate code coverage with research reproduction or safe production deployment.** New model-training code performs real gradient updates when invoked with optional dependencies and local model weights, but the repository's standard CI deliberately does not train an LLM or pull gigabytes of model weights. Similarly, a Docker command unit test does not certify the host runtime sandbox. Treat the above as usable reference implementations that still require the named empirical/security gates.
+
+**Merge sequencing:** review and merge PR #1 → PR #2 → PR #3; retarget stacked PRs to `main` after their bases merge, rerun all tests and review changes before any deployment.
 
 ## 5. Improvement algorithm (proposed)
 

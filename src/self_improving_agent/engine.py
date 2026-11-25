@@ -125,8 +125,11 @@ def execute(spec: AgentSpec, task: dict, *, prompt: str,
         reason, usage = "mock", {}
     elif allow_live and spec.provider == "openai-compatible":
         answer, reason, usage = _request_live(spec, task["input"], context)
+    elif allow_live and spec.provider == "local-transformers":
+        from .local_model import generate
+        answer, reason, usage = generate(spec, task["input"], context)
     else:
-        raise EngineError("Live model calls require --allow-live")
+        raise EngineError("Non-mock inference requires --allow-live")
     if monotonic() > deadline:
         raise EngineError("Time budget exceeded")
     trace.append({"kind": "model", "content": "response received" if answer else "empty response",

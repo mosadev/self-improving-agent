@@ -28,6 +28,7 @@ def export_verified_dev(report: dict, dataset: list[dict], target: str | Path,
         # Prompts and responses may contain proprietary content: opt-in only.
         lines.append(json.dumps({
             "task_id": row["id"], "instruction": task["input"],
+            "split": "dev", "verified": True,
             "verified_response": row["answer"], "source": "verified_dev",
             "provider": report["provider"],
         }, ensure_ascii=False))

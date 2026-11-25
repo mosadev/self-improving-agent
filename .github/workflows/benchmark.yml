@@ -23,6 +23,8 @@ jobs:
         run: |
           agent-factory validate agents/examples/engineering.json
           agent-factory validate agents/examples/research.json
+      - name: Compile optional modules and training smoke script
+        run: python -m compileall -q src scripts
       - name: Unit tests
         run: python -m unittest discover -s tests -v
       - name: Evaluate prompt candidates and held-out test (mock)
