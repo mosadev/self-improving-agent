@@ -20,12 +20,502 @@
     ]
   },
   {
-    "id": "engineering-test",
+    "id": "engineering-test-01",
     "domain": "engineering",
     "split": "test",
-    "input": "Check whether 20.08 mm is within 20 +/- 0.1 mm tolerance",
+    "input": "A measured dimension is 20.000 mm. The nominal dimension is 20.000 mm with an inclusive tolerance of ±0.100 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
     "must_contain": [
       "PASS",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-02",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 19.900 mm. The nominal dimension is 20.000 mm with an inclusive tolerance of ±0.100 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "PASS",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-03",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 20.100 mm. The nominal dimension is 20.000 mm with an inclusive tolerance of ±0.100 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "PASS",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-04",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 19.899 mm. The nominal dimension is 20.000 mm with an inclusive tolerance of ±0.100 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "FAIL",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-05",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 20.101 mm. The nominal dimension is 20.000 mm with an inclusive tolerance of ±0.100 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "FAIL",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-06",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 11.951 mm. The nominal dimension is 12.000 mm with an inclusive tolerance of ±0.050 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "PASS",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-07",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 12.049 mm. The nominal dimension is 12.000 mm with an inclusive tolerance of ±0.050 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "PASS",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-08",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 11.949 mm. The nominal dimension is 12.000 mm with an inclusive tolerance of ±0.050 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "FAIL",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-09",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 12.051 mm. The nominal dimension is 12.000 mm with an inclusive tolerance of ±0.050 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "FAIL",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-10",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 12.100 mm. The nominal dimension is 12.000 mm with an inclusive tolerance of ±0.050 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "FAIL",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-11",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 5.000 mm. The nominal dimension is 5.000 mm with an inclusive tolerance of ±0.020 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "PASS",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-12",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 4.980 mm. The nominal dimension is 5.000 mm with an inclusive tolerance of ±0.020 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "PASS",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-13",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 5.020 mm. The nominal dimension is 5.000 mm with an inclusive tolerance of ±0.020 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "PASS",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-14",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 4.979 mm. The nominal dimension is 5.000 mm with an inclusive tolerance of ±0.020 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "FAIL",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-15",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 5.021 mm. The nominal dimension is 5.000 mm with an inclusive tolerance of ±0.020 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "FAIL",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-16",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 99.801 mm. The nominal dimension is 100.000 mm with an inclusive tolerance of ±0.200 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "PASS",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-17",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 100.199 mm. The nominal dimension is 100.000 mm with an inclusive tolerance of ±0.200 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "PASS",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-18",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 99.799 mm. The nominal dimension is 100.000 mm with an inclusive tolerance of ±0.200 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "FAIL",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-19",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 100.201 mm. The nominal dimension is 100.000 mm with an inclusive tolerance of ±0.200 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "FAIL",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-20",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 100.400 mm. The nominal dimension is 100.000 mm with an inclusive tolerance of ±0.200 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "FAIL",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-21",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 7.500 mm. The nominal dimension is 7.500 mm with an inclusive tolerance of ±0.025 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "PASS",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-22",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 7.475 mm. The nominal dimension is 7.500 mm with an inclusive tolerance of ±0.025 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "PASS",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-23",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 7.525 mm. The nominal dimension is 7.500 mm with an inclusive tolerance of ±0.025 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "PASS",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-24",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 7.474 mm. The nominal dimension is 7.500 mm with an inclusive tolerance of ±0.025 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "FAIL",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-25",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 7.526 mm. The nominal dimension is 7.500 mm with an inclusive tolerance of ±0.025 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "FAIL",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-26",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 24.851 mm. The nominal dimension is 25.000 mm with an inclusive tolerance of ±0.150 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "PASS",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-27",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 25.149 mm. The nominal dimension is 25.000 mm with an inclusive tolerance of ±0.150 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "PASS",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-28",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 24.849 mm. The nominal dimension is 25.000 mm with an inclusive tolerance of ±0.150 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "FAIL",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-29",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 25.151 mm. The nominal dimension is 25.000 mm with an inclusive tolerance of ±0.150 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "FAIL",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-30",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 25.300 mm. The nominal dimension is 25.000 mm with an inclusive tolerance of ±0.150 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "FAIL",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-31",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 16.000 mm. The nominal dimension is 16.000 mm with an inclusive tolerance of ±0.075 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "PASS",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-32",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 15.925 mm. The nominal dimension is 16.000 mm with an inclusive tolerance of ±0.075 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "PASS",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-33",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 16.075 mm. The nominal dimension is 16.000 mm with an inclusive tolerance of ±0.075 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "PASS",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-34",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 15.924 mm. The nominal dimension is 16.000 mm with an inclusive tolerance of ±0.075 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "FAIL",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-35",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 16.076 mm. The nominal dimension is 16.000 mm with an inclusive tolerance of ±0.075 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "FAIL",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-36",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 42.491 mm. The nominal dimension is 42.500 mm with an inclusive tolerance of ±0.010 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "PASS",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-37",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 42.509 mm. The nominal dimension is 42.500 mm with an inclusive tolerance of ±0.010 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "PASS",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-38",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 42.489 mm. The nominal dimension is 42.500 mm with an inclusive tolerance of ±0.010 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "FAIL",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-39",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 42.511 mm. The nominal dimension is 42.500 mm with an inclusive tolerance of ±0.010 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "FAIL",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-40",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 42.520 mm. The nominal dimension is 42.500 mm with an inclusive tolerance of ±0.010 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "FAIL",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-41",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 8.000 mm. The nominal dimension is 8.000 mm with an inclusive tolerance of ±0.040 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "PASS",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-42",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 7.960 mm. The nominal dimension is 8.000 mm with an inclusive tolerance of ±0.040 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "PASS",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-43",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 8.040 mm. The nominal dimension is 8.000 mm with an inclusive tolerance of ±0.040 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "PASS",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-44",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 7.959 mm. The nominal dimension is 8.000 mm with an inclusive tolerance of ±0.040 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "FAIL",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-45",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 8.041 mm. The nominal dimension is 8.000 mm with an inclusive tolerance of ±0.040 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "FAIL",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-46",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 124.501 mm. The nominal dimension is 125.000 mm with an inclusive tolerance of ±0.500 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "PASS",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-47",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 125.499 mm. The nominal dimension is 125.000 mm with an inclusive tolerance of ±0.500 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "PASS",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-48",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 124.499 mm. The nominal dimension is 125.000 mm with an inclusive tolerance of ±0.500 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "FAIL",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-49",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 125.501 mm. The nominal dimension is 125.000 mm with an inclusive tolerance of ±0.500 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "FAIL",
+      "tolerance"
+    ]
+  },
+  {
+    "id": "engineering-test-50",
+    "domain": "engineering",
+    "split": "test",
+    "input": "A measured dimension is 126.000 mm. The nominal dimension is 125.000 mm with an inclusive tolerance of ±0.500 mm. Does it meet tolerance? State PASS or FAIL and briefly justify.",
+    "must_contain": [
+      "FAIL",
       "tolerance"
     ]
   },
