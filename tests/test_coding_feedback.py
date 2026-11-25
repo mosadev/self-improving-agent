@@ -39,9 +39,9 @@ def fake_sandbox(script):
     marker = re.search(r"__CODE_VERIFIER_[0-9a-f]{32}__", script)
     if marker is None:
         raise AssertionError("Missing verifier envelope")
-    count = script.count("'expected':")  # Guard below checks exact count separately.
     good = "return a + b" in script
-    results = [{"passed": good, "error": None}] * 3
+    values = [5, -2, 0] if good else [1, -4, 0]
+    results = [{"value": value, "error": None} for value in values]
     return SandboxResult(0, marker.group(0) + json.dumps(results) + "\n", "", False)
 
 
@@ -73,14 +73,15 @@ class CodingVerificationTests(unittest.TestCase):
         generated = _harness("def add_two(a,b):\n    return a+b\n", task(), "a"*32)
         ast.parse(generated)
         self.assertIn("_verify_cases", generated)
-        self.assertIn("type(_verify_actual) is type(", generated)
+        self.assertNotIn("expected", generated)
+        self.assertIn("'value': _verify_actual", generated)
 
     def test_correct_and_incorrect_candidates(self):
         good = evaluate_code(task(), "def add_two(a,b):\n    return a + b", image="ignored", runner=fake_sandbox)
         bad = evaluate_code(task(), "def add_two(a,b):\n    return a - b", image="ignored", runner=fake_sandbox)
         self.assertEqual(good.passed, 3)
         self.assertTrue(good.success)
-        self.assertEqual(bad.passed, 0)
+        self.assertEqual(bad.passed, 1)
         self.assertFalse(bad.success)
 
     def test_malformed_and_failed_sandbox_are_not_success(self):
@@ -112,12 +113,12 @@ class SelfRepairTests(unittest.TestCase):
         report = repair_task(task(), generator, lambda t,source:
                              evaluate_code(t,source,image="x",runner=fake_sandbox),
                              max_attempts=3)
-        self.assertEqual(report.baseline_passed, 0)
+        self.assertEqual(report.baseline_passed, 1)
         self.assertEqual(report.best_passed, 3)
-        self.assertEqual(report.improvement, 3)
+        self.assertEqual(report.improvement, 2)
         self.assertTrue(report.solved)
         self.assertEqual(len(report.attempts), 2)
-        self.assertIn("0/3", received[1][1])
+        self.assertIn("1/3", received[1][1])
         self.assertNotIn("expected", received[1][1])
         self.assertEqual(received[1][2].strip(), "def add_two(a,b):\n    return a - b")
 
