@@ -60,6 +60,14 @@ def run_probes(*, image: str, timeout: int = 10,
         passed = result.exit_code == 0 and result.stdout.strip() == "PASS" and not result.timed_out
         observations[name] = {"passed": passed, "exit_code": result.exit_code,
                               "response": result.stdout.strip()[:80]}
+    # Deliberate output-flood probe: must NOT let the Docker CLI fill
+    # unbounded host memory or disk. A nonzero exit is expected.
+    flood = execute_python("print('x' * 200000)", image=image, timeout=timeout,
+                           require_rootless=require_rootless)
+    observations["output_flood_capped"] = {
+        "passed": flood.exit_code != 0 and len(flood.stdout) <= 8192,
+        "exit_code": flood.exit_code, "captured_bytes": len(flood.stdout)
+    }
     return {"status": "pass" if all(x["passed"] for x in observations.values()) else "fail",
             "checks": observations,
             "scope": "Basic runtime isolation probes, NOT proof of absence of container escapes"}
