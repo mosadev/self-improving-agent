@@ -1,31 +1,132 @@
-"""Agent factory Phase 0 CLI: validation and manifest inspection only."""
+"""CLI for the reviewed agent factory prototype."""
 from __future__ import annotations
 
 import argparse
 import json
+import os
+from pathlib import Path
 import sys
 
-from .specs import SpecError, load_spec
+from .engine import EngineError, evaluate, execute, load_tasks, search_candidates
+from .registry import AgentStore, StoreError
+from .specs import AgentSpec, SpecError, load_spec
+from .memory import EpisodicMemory
 
+def _emit(obj):
+    print(json.dumps(obj, indent=2, sort_keys=True, ensure_ascii=False))
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="agent-factory")
+    parser.add_argument("--state-dir", default=".agent-factory", help="Local agent state directory")
     commands = parser.add_subparsers(dest="command", required=True)
-    for command in ("validate", "inspect"):
+    for command in ("validate", "inspect", "create"):
         sub = commands.add_parser(command)
-        sub.add_argument("spec", help="Path to a version-1 JSON AgentSpec")
+        sub.add_argument("spec", help="Path to a v1 JSON AgentSpec, or ID for inspect")
+    run = commands.add_parser("run")
+    run.add_argument("agent_id")
+    run.add_argument("--input", required=True, help="Task text")
+    run.add_argument("--expression", help="Optional calculator expression")
+    run.add_argument("--unit", default="1", help="Calculator result unit")
+    run.add_argument("--allow-live", action="store_true")
+    run.add_argument("--remember-dev", action="store_true",
+                     help="Only use existing verified dev memory, never write new entries")
+    for name in ("evaluate", "improve"):
+        sub = commands.add_parser(name)
+        sub.add_argument("agent_id")
+        sub.add_argument("--dataset", default="data/tasks.json")
+        sub.add_argument("--allow-live", action="store_true")
+        if name == "evaluate":
+            sub.add_argument("--split", choices=("dev", "test", "adversarial", "safety"), default="dev")
+            sub.add_argument("--release-check", action="store_true",
+                             help="Explicit acknowledgement for protected test evaluation")
+            sub.add_argument("--max-cases", type=int, default=100)
+        else:
+            sub.add_argument("--max-candidates", type=int, choices=(2, 3), default=3)
+    promote = commands.add_parser("promote")
+    promote.add_argument("agent_id")
+    promote.add_argument("revision")
+    promote.add_argument("--approve", action="store_true")
+    rollback = commands.add_parser("rollback")
+    rollback.add_argument("agent_id")
+    rollback.add_argument("--approve", action="store_true")
+    history = commands.add_parser("history")
+    history.add_argument("agent_id")
+    memory = commands.add_parser("memory-clear")
+    memory.add_argument("agent_id")
+    memory.add_argument("--approve", action="store_true")
     args = parser.parse_args(argv)
+    store = AgentStore(args.state_dir)
     try:
-        spec = load_spec(args.spec)
-    except SpecError as exc:
-        print(f"Invalid agent spec: {exc}", file=sys.stderr)
+        if args.command in ("validate", "create") or (args.command == "inspect" and Path(args.spec).is_file()):
+            spec = load_spec(args.spec)
+            if args.command == "validate":
+                print(f"VALID {spec.id} (AgentSpec v{spec.spec_version})")
+            elif args.command == "create":
+                revision = store.create(spec)
+                _emit({"agent_id": spec.id, "active_revision": revision})
+            else:
+                _emit(spec.manifest())
+            return 0
+        if args.command == "inspect":
+            _emit(store.get(args.spec))
+            return 0
+        if args.command == "promote":
+            store.promote(args.agent_id, args.revision, approved=args.approve)
+            _emit(store.state(args.agent_id))
+            return 0
+        if args.command == "rollback":
+            revision = store.rollback(args.agent_id, approved=args.approve)
+            _emit({"active_revision": revision})
+            return 0
+        if args.command == "history":
+            _emit(store.state(args.agent_id))
+            return 0
+        if args.command == "memory-clear":
+            if not args.approve:
+                raise StoreError("Deleting memory requires explicit --approve")
+            EpisodicMemory(store._agent(args.agent_id) / "memory.json").clear()
+            _emit({"memory_cleared": args.agent_id})
+            return 0
+        manifest = store.get(args.agent_id)
+        spec = AgentSpec.from_dict(manifest["spec"])
+        prompt = manifest["prompt"]
+        if args.command == "run":
+            task = {"input": args.input}
+            if args.expression is not None:
+                task.update(calculator_expression=args.expression, expected_unit=args.unit)
+            memory = EpisodicMemory(store._agent(args.agent_id) / "memory.json") if args.remember_dev else None
+            result = execute(spec, task, prompt=prompt, allow_live=args.allow_live, memory=memory,
+                             split="dev" if args.remember_dev else "run")
+            _emit(result.as_dict())
+            return 0
+        if args.command == "evaluate":
+            if args.split == "test" and not args.release_check:
+                raise EngineError("Protected test evaluation requires --release-check")
+            tasks = load_tasks(args.dataset, split=args.split, domain=spec.domain)
+            report = evaluate(spec, tasks, prompt=prompt, split=args.split,
+                              allow_live=args.allow_live, max_cases=args.max_cases)
+            path = store.save_report(args.agent_id, "evaluate-" + args.split, report)
+            _emit({"score": report["score"], "passed": report["passed"],
+                   "count": report["count"], "report": str(path),
+                   "warning": report["warning"]})
+            return 0
+        if args.command == "improve":
+            tasks = load_tasks(args.dataset, split="dev", domain=spec.domain)
+            result = search_candidates(spec, tasks, baseline_prompt=prompt,
+                                       allow_live=args.allow_live,
+                                       max_candidates=args.max_candidates)
+            if result["proposal"] is not None:
+                revision = store.propose(args.agent_id, result["proposal"]["prompt"],
+                                         source="dev-only-search")
+                result["proposed_revision"] = revision
+            path = store.save_report(args.agent_id, "improvement-proposal", result)
+            result["report"] = str(path)
+            _emit(result)
+            return 0
+        raise EngineError("Unsupported command")
+    except (SpecError, StoreError, EngineError, ValueError, OSError, json.JSONDecodeError) as exc:
+        print(f"agent-factory error: {exc}", file=sys.stderr)
         return 2
-    if args.command == "validate":
-        print(f"VALID {spec.id} (AgentSpec v{spec.spec_version})")
-    else:
-        print(json.dumps(spec.manifest(), indent=2, sort_keys=True))
-    return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())
