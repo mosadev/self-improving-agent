@@ -175,7 +175,7 @@ def load_tasks(path: str | Path, *, split: str, domain: str) -> list[dict]:
 def evaluate(spec: AgentSpec, tasks: list[dict], *, prompt: str, split: str,
              allow_live: bool = False,
              runner: Callable | None = None, max_cases: int = 100,
-             memory=None) -> dict:
+             memory=None, agent_loop: bool = False) -> dict:
     if not 1 <= max_cases <= 1000 or len(tasks) > max_cases:
         raise EngineError("Task count exceeds allowed budget")
     if split not in ("dev", "test", "train", "adversarial", "safety"):
@@ -184,7 +184,16 @@ def evaluate(spec: AgentSpec, tasks: list[dict], *, prompt: str, split: str,
     for task in tasks:
         if task.get("split") != split or task.get("domain") != spec.domain:
             raise EngineError("Task split/domain mismatch")
-        if runner is None:
+        if runner is None and agent_loop:
+            if not allow_live:
+                raise EngineError("Model-driven agent evaluation requires --allow-live")
+            from .agent_loop import act
+            started = monotonic()
+            performed = act(spec, task, prompt=prompt, allow_live=True)
+            result = Result(performed["answer"], performed["trace"],
+                            performed["finish_reason"], spec.provider,
+                            int((monotonic() - started) * 1000), performed["usage"])
+        elif runner is None:
             result = execute(spec, task, prompt=prompt, allow_live=allow_live,
                              memory=memory if split == "dev" else None, split=split)
         else:
@@ -220,7 +229,7 @@ _PROMPT_MUTATIONS = (
 
 def search_candidates(spec: AgentSpec, dev_tasks: list[dict], *, baseline_prompt: str,
                       allow_live: bool = False, max_candidates: int = 3,
-                      runner: Callable | None = None) -> dict:
+                      runner: Callable | None = None, agent_loop: bool = False) -> dict:
     """Development-only search; never accepts any held-out task."""
     if not 2 <= max_candidates <= 3:
         raise EngineError("Candidate budget must be 2 or 3")
@@ -230,7 +239,7 @@ def search_candidates(spec: AgentSpec, dev_tasks: list[dict], *, baseline_prompt
     scores = []
     for candidate in prompts[:max_candidates]:
         report = evaluate(spec, dev_tasks, prompt=candidate, split="dev",
-                          allow_live=allow_live, runner=runner)
+                          allow_live=allow_live, runner=runner, agent_loop=agent_loop)
         scores.append({"prompt": candidate, "score": report["score"],
                        "passed": report["passed"], "count": report["count"]})
     baseline = scores[0]
