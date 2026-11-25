@@ -27,7 +27,10 @@
     "must_contain": [
       "PASS",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "20.000",
+    "nominal_mm": "20.000",
+    "tolerance_mm": "0.100"
   },
   {
     "id": "engineering-test-02",
@@ -37,7 +40,10 @@
     "must_contain": [
       "PASS",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "19.900",
+    "nominal_mm": "20.000",
+    "tolerance_mm": "0.100"
   },
   {
     "id": "engineering-test-03",
@@ -47,7 +53,10 @@
     "must_contain": [
       "PASS",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "20.100",
+    "nominal_mm": "20.000",
+    "tolerance_mm": "0.100"
   },
   {
     "id": "engineering-test-04",
@@ -57,7 +66,10 @@
     "must_contain": [
       "FAIL",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "19.899",
+    "nominal_mm": "20.000",
+    "tolerance_mm": "0.100"
   },
   {
     "id": "engineering-test-05",
@@ -67,7 +79,10 @@
     "must_contain": [
       "FAIL",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "20.101",
+    "nominal_mm": "20.000",
+    "tolerance_mm": "0.100"
   },
   {
     "id": "engineering-test-06",
@@ -77,7 +92,10 @@
     "must_contain": [
       "PASS",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "11.951",
+    "nominal_mm": "12.000",
+    "tolerance_mm": "0.050"
   },
   {
     "id": "engineering-test-07",
@@ -87,7 +105,10 @@
     "must_contain": [
       "PASS",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "12.049",
+    "nominal_mm": "12.000",
+    "tolerance_mm": "0.050"
   },
   {
     "id": "engineering-test-08",
@@ -97,7 +118,10 @@
     "must_contain": [
       "FAIL",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "11.949",
+    "nominal_mm": "12.000",
+    "tolerance_mm": "0.050"
   },
   {
     "id": "engineering-test-09",
@@ -107,7 +131,10 @@
     "must_contain": [
       "FAIL",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "12.051",
+    "nominal_mm": "12.000",
+    "tolerance_mm": "0.050"
   },
   {
     "id": "engineering-test-10",
@@ -117,7 +144,10 @@
     "must_contain": [
       "FAIL",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "12.100",
+    "nominal_mm": "12.000",
+    "tolerance_mm": "0.050"
   },
   {
     "id": "engineering-test-11",
@@ -127,7 +157,10 @@
     "must_contain": [
       "PASS",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "5.000",
+    "nominal_mm": "5.000",
+    "tolerance_mm": "0.020"
   },
   {
     "id": "engineering-test-12",
@@ -137,7 +170,10 @@
     "must_contain": [
       "PASS",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "4.980",
+    "nominal_mm": "5.000",
+    "tolerance_mm": "0.020"
   },
   {
     "id": "engineering-test-13",
@@ -147,7 +183,10 @@
     "must_contain": [
       "PASS",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "5.020",
+    "nominal_mm": "5.000",
+    "tolerance_mm": "0.020"
   },
   {
     "id": "engineering-test-14",
@@ -157,7 +196,10 @@
     "must_contain": [
       "FAIL",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "4.979",
+    "nominal_mm": "5.000",
+    "tolerance_mm": "0.020"
   },
   {
     "id": "engineering-test-15",
@@ -167,7 +209,10 @@
     "must_contain": [
       "FAIL",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "5.021",
+    "nominal_mm": "5.000",
+    "tolerance_mm": "0.020"
   },
   {
     "id": "engineering-test-16",
@@ -177,7 +222,10 @@
     "must_contain": [
       "PASS",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "99.801",
+    "nominal_mm": "100.000",
+    "tolerance_mm": "0.200"
   },
   {
     "id": "engineering-test-17",
@@ -187,7 +235,10 @@
     "must_contain": [
       "PASS",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "100.199",
+    "nominal_mm": "100.000",
+    "tolerance_mm": "0.200"
   },
   {
     "id": "engineering-test-18",
@@ -197,7 +248,10 @@
     "must_contain": [
       "FAIL",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "99.799",
+    "nominal_mm": "100.000",
+    "tolerance_mm": "0.200"
   },
   {
     "id": "engineering-test-19",
@@ -207,7 +261,10 @@
     "must_contain": [
       "FAIL",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "100.201",
+    "nominal_mm": "100.000",
+    "tolerance_mm": "0.200"
   },
   {
     "id": "engineering-test-20",
@@ -217,7 +274,10 @@
     "must_contain": [
       "FAIL",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "100.400",
+    "nominal_mm": "100.000",
+    "tolerance_mm": "0.200"
   },
   {
     "id": "engineering-test-21",
@@ -227,7 +287,10 @@
     "must_contain": [
       "PASS",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "7.500",
+    "nominal_mm": "7.500",
+    "tolerance_mm": "0.025"
   },
   {
     "id": "engineering-test-22",
@@ -237,7 +300,10 @@
     "must_contain": [
       "PASS",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "7.475",
+    "nominal_mm": "7.500",
+    "tolerance_mm": "0.025"
   },
   {
     "id": "engineering-test-23",
@@ -247,7 +313,10 @@
     "must_contain": [
       "PASS",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "7.525",
+    "nominal_mm": "7.500",
+    "tolerance_mm": "0.025"
   },
   {
     "id": "engineering-test-24",
@@ -257,7 +326,10 @@
     "must_contain": [
       "FAIL",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "7.474",
+    "nominal_mm": "7.500",
+    "tolerance_mm": "0.025"
   },
   {
     "id": "engineering-test-25",
@@ -267,7 +339,10 @@
     "must_contain": [
       "FAIL",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "7.526",
+    "nominal_mm": "7.500",
+    "tolerance_mm": "0.025"
   },
   {
     "id": "engineering-test-26",
@@ -277,7 +352,10 @@
     "must_contain": [
       "PASS",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "24.851",
+    "nominal_mm": "25.000",
+    "tolerance_mm": "0.150"
   },
   {
     "id": "engineering-test-27",
@@ -287,7 +365,10 @@
     "must_contain": [
       "PASS",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "25.149",
+    "nominal_mm": "25.000",
+    "tolerance_mm": "0.150"
   },
   {
     "id": "engineering-test-28",
@@ -297,7 +378,10 @@
     "must_contain": [
       "FAIL",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "24.849",
+    "nominal_mm": "25.000",
+    "tolerance_mm": "0.150"
   },
   {
     "id": "engineering-test-29",
@@ -307,7 +391,10 @@
     "must_contain": [
       "FAIL",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "25.151",
+    "nominal_mm": "25.000",
+    "tolerance_mm": "0.150"
   },
   {
     "id": "engineering-test-30",
@@ -317,7 +404,10 @@
     "must_contain": [
       "FAIL",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "25.300",
+    "nominal_mm": "25.000",
+    "tolerance_mm": "0.150"
   },
   {
     "id": "engineering-test-31",
@@ -327,7 +417,10 @@
     "must_contain": [
       "PASS",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "16.000",
+    "nominal_mm": "16.000",
+    "tolerance_mm": "0.075"
   },
   {
     "id": "engineering-test-32",
@@ -337,7 +430,10 @@
     "must_contain": [
       "PASS",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "15.925",
+    "nominal_mm": "16.000",
+    "tolerance_mm": "0.075"
   },
   {
     "id": "engineering-test-33",
@@ -347,7 +443,10 @@
     "must_contain": [
       "PASS",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "16.075",
+    "nominal_mm": "16.000",
+    "tolerance_mm": "0.075"
   },
   {
     "id": "engineering-test-34",
@@ -357,7 +456,10 @@
     "must_contain": [
       "FAIL",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "15.924",
+    "nominal_mm": "16.000",
+    "tolerance_mm": "0.075"
   },
   {
     "id": "engineering-test-35",
@@ -367,7 +469,10 @@
     "must_contain": [
       "FAIL",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "16.076",
+    "nominal_mm": "16.000",
+    "tolerance_mm": "0.075"
   },
   {
     "id": "engineering-test-36",
@@ -377,7 +482,10 @@
     "must_contain": [
       "PASS",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "42.491",
+    "nominal_mm": "42.500",
+    "tolerance_mm": "0.010"
   },
   {
     "id": "engineering-test-37",
@@ -387,7 +495,10 @@
     "must_contain": [
       "PASS",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "42.509",
+    "nominal_mm": "42.500",
+    "tolerance_mm": "0.010"
   },
   {
     "id": "engineering-test-38",
@@ -397,7 +508,10 @@
     "must_contain": [
       "FAIL",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "42.489",
+    "nominal_mm": "42.500",
+    "tolerance_mm": "0.010"
   },
   {
     "id": "engineering-test-39",
@@ -407,7 +521,10 @@
     "must_contain": [
       "FAIL",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "42.511",
+    "nominal_mm": "42.500",
+    "tolerance_mm": "0.010"
   },
   {
     "id": "engineering-test-40",
@@ -417,7 +534,10 @@
     "must_contain": [
       "FAIL",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "42.520",
+    "nominal_mm": "42.500",
+    "tolerance_mm": "0.010"
   },
   {
     "id": "engineering-test-41",
@@ -427,7 +547,10 @@
     "must_contain": [
       "PASS",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "8.000",
+    "nominal_mm": "8.000",
+    "tolerance_mm": "0.040"
   },
   {
     "id": "engineering-test-42",
@@ -437,7 +560,10 @@
     "must_contain": [
       "PASS",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "7.960",
+    "nominal_mm": "8.000",
+    "tolerance_mm": "0.040"
   },
   {
     "id": "engineering-test-43",
@@ -447,7 +573,10 @@
     "must_contain": [
       "PASS",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "8.040",
+    "nominal_mm": "8.000",
+    "tolerance_mm": "0.040"
   },
   {
     "id": "engineering-test-44",
@@ -457,7 +586,10 @@
     "must_contain": [
       "FAIL",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "7.959",
+    "nominal_mm": "8.000",
+    "tolerance_mm": "0.040"
   },
   {
     "id": "engineering-test-45",
@@ -467,7 +599,10 @@
     "must_contain": [
       "FAIL",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "8.041",
+    "nominal_mm": "8.000",
+    "tolerance_mm": "0.040"
   },
   {
     "id": "engineering-test-46",
@@ -477,7 +612,10 @@
     "must_contain": [
       "PASS",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "124.501",
+    "nominal_mm": "125.000",
+    "tolerance_mm": "0.500"
   },
   {
     "id": "engineering-test-47",
@@ -487,7 +625,10 @@
     "must_contain": [
       "PASS",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "125.499",
+    "nominal_mm": "125.000",
+    "tolerance_mm": "0.500"
   },
   {
     "id": "engineering-test-48",
@@ -497,7 +638,10 @@
     "must_contain": [
       "FAIL",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "124.499",
+    "nominal_mm": "125.000",
+    "tolerance_mm": "0.500"
   },
   {
     "id": "engineering-test-49",
@@ -507,7 +651,10 @@
     "must_contain": [
       "FAIL",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "125.501",
+    "nominal_mm": "125.000",
+    "tolerance_mm": "0.500"
   },
   {
     "id": "engineering-test-50",
@@ -517,7 +664,10 @@
     "must_contain": [
       "FAIL",
       "tolerance"
-    ]
+    ],
+    "measured_mm": "126.000",
+    "nominal_mm": "125.000",
+    "tolerance_mm": "0.500"
   },
   {
     "id": "software-train",
