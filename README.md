@@ -1,5 +1,9 @@
 # Self-improving agent benchmark (experimental)
 
+## Automated private coding benchmark (opt-in)
+
+[Private benchmark setup and security model](docs/private-coding-benchmark.md) describes how to connect a **separately curated, private, pinned** coding task suite to a weekly or manually dispatched Groq evaluation. The workflow publishes paired baseline/repair scores without uploading hidden answers. It remains disabled until `PRIVATE_BENCHMARK_ENABLED=true` and the private repository credentials are configured; no independently curated private dataset has been connected here yet.
+
 ## P0–P2: executable coding evaluation and repair (draft PR #5)
 
 An initial **execution-feedback coding agent** can generate functions, run
