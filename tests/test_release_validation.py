@@ -28,7 +28,7 @@ class ReleaseSecurityTests(unittest.TestCase):
         from subprocess import CompletedProcess
         with patch("self_improving_agent.sandbox.subprocess.run",
                    return_value=CompletedProcess(["docker"], 0, '["name=seccomp","name=apparmor"]', "")):
-            with self.assertRaisesRegex(SandboxError, "Rootless"):
+            with self.assertRaisesRegex(SandboxError, "(?i)rootless"):
                 execute_python("print(42)", image=DIGEST)
         with patch("self_improving_agent.sandbox.subprocess.run", side_effect=FileNotFoundError):
             with self.assertRaises(SandboxError):
