@@ -44,11 +44,17 @@ Local artifacts are written to `.agent-factory/`, which must remain outside vers
 ### Explicit approval and reversal
 
 ```bash
-agent-factory promote engineering-checker <proposed_revision> --approve
+# One release-check per candidate revision, using an independent test dataset
+agent-factory evaluate engineering-checker --revision <proposed_revision> \
+  --dataset data/tasks.json --split test --release-check --allow-live
+
+# After reviewing the candidate-specific test report:
+agent-factory promote engineering-checker <proposed_revision> --approve \
+  --reviewed-report .agent-factory/engineering-checker/reports/evaluate-test-<proposed_revision>.json
 agent-factory rollback engineering-checker --approve
 ```
 
-Neither changes the repository or model weights. Both update the local active prompt revision only. Protected test evaluation requires explicit `--release-check` acknowledgement; do not use that test set for candidate search.
+Neither changes the repository or model weights. Both update the local active prompt revision only. CLI promotion also requires a reviewed test report matching that candidate revision. **Human approval does not automatically mean the report proves a meaningful improvement**: verify accuracy, baseline, budget, security and safety before promotion. Protected test evaluation requires explicit `--release-check` acknowledgement; do not use that test set for candidate search.
 
 ### Read-only research and coding tools
 
@@ -83,7 +89,7 @@ Use a configured OpenAI-compatible HTTPS endpoint with the same `LLM_BASE_URL` a
 
 ```bash
 agent-factory export-feedback engineering-checker \
-  --report-file .agent-factory/engineering-checker/reports/evaluate-dev.json \
+  --report-file .agent-factory/engineering-checker/reports/evaluate-dev-<active_revision>.json \
   --dataset data/tasks.json \
   --output private/verified-dev.jsonl --approve
 ```
