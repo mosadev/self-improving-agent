@@ -117,12 +117,19 @@ def evaluate_repair_suite(
     *,
     max_attempts: int = 3,
     max_tasks: int = 40,
+    on_best: Callable[[CodingTask, RepairAttempt], None] | None = None,
 ) -> dict:
     if not 1 <= len(tasks) <= max_tasks <= 200:
         raise VerificationError("Suite count or task budget invalid")
     if any(t.split != "dev" for t in tasks):
         raise VerificationError("Do not use test tasks for adaptive repair")
-    reports = [repair_task(task, generate, verify, max_attempts=max_attempts) for task in tasks]
+    reports = []
+    for task in tasks:
+        report = repair_task(task, generate, verify, max_attempts=max_attempts)
+        reports.append(report)
+        if on_best is not None:
+            best = max(report.attempts, key=lambda attempt: attempt.result.passed)
+            on_best(task, best)
     baseline = sum(report.baseline_passed == report.total for report in reports)
     improved = sum(report.solved for report in reports)
     return {
