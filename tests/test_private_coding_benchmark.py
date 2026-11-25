@@ -97,6 +97,21 @@ class PrivateBenchmarkTests(unittest.TestCase):
         with self.assertRaisesRegex(VerificationError, "overlap"):
             validate_private_files(self.manifest, self.dev, self.test)
 
+    def test_rejects_public_coding_problem_reuse(self):
+        public = json.loads((ROOT / "benchmarks" / "coding_dev.json").read_text())
+        dev = json.loads(self.dev.read_text())
+        release = json.loads(self.test.read_text())
+        dev[0]["prompt"] = public[0]["prompt"]
+        release[0]["prompt"] = public[0]["prompt"]
+        self.dev.write_text(json.dumps(dev))
+        self.test.write_text(json.dumps(release))
+        manifest = json.loads(self.manifest.read_text())
+        manifest["dev_sha256"] = sha256(self.dev.read_bytes()).hexdigest()
+        manifest["holdout_sha256"] = sha256(self.test.read_bytes()).hexdigest()
+        self.manifest.write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(VerificationError, "repeats a public"):
+            validate_private_files(self.manifest, self.dev, self.test)
+
     def test_no_less_than_twelve_tasks(self):
         dev, release, _ = sample_dataset(self.root, count=3)
         from self_improving_agent.code_verifier import load_coding_tasks
