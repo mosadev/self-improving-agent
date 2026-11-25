@@ -119,6 +119,7 @@ def train(config: TrainingConfig, *, approved: bool = False) -> dict:
         [p for p in model.parameters() if p.requires_grad],
         lr=config.learning_rate)
     history = []
+    updates_applied = 0
     for step in range(config.steps):
         example = rng.choice(examples)
         prefix = "Instruction:\n" + example["instruction"] + "\nAnswer:\n"
@@ -178,12 +179,18 @@ def train(config: TrainingConfig, *, approved: bool = False) -> dict:
         if not torch.isfinite(loss):
             raise ModelTrainingError("Nonfinite training loss")
         optimizer.zero_grad(set_to_none=True)
+        gradient_norm = 0.0
         if loss.requires_grad:
             loss.backward()
-            torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
-            optimizer.step()
+            norm = torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
+            gradient_norm = float(norm.detach().cpu())
+            if gradient_norm > 0:
+                optimizer.step()
+                updates_applied += 1
         history.append({"step": step + 1, "loss": float(loss.detach().cpu()),
-                        "mean_reward": reward_avg})
+                        "mean_reward": reward_avg,
+                        "gradient_norm": gradient_norm,
+                        "update_applied": gradient_norm > 0})
     target = Path(config.output_dir)
     target.mkdir(parents=True, exist_ok=False)
     model.save_pretrained(target / "adapter")
@@ -193,9 +200,11 @@ def train(config: TrainingConfig, *, approved: bool = False) -> dict:
         "examples": len(examples), "seed": config.seed,
         "model_path": str(Path(config.model_path).resolve()),
         "training_history": history,
+        "optimizer_updates_applied": updates_applied,
         "caveat": "No independent held-out improvement has been established by training."
     }
     (target / "training_report.json").write_text(json.dumps(report, indent=2))
     return {"adapter_path": str(target / "adapter"),
             "report_path": str(target / "training_report.json"),
-            "method": config.method, "steps": config.steps}
+            "method": config.method, "steps": config.steps,
+            "optimizer_updates_applied": updates_applied}
