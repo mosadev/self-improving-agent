@@ -48,7 +48,7 @@ class AgentLoopTests(unittest.TestCase):
             return {"message": {"tool_calls": [{
                 "id":"x", "function":{"name":"calculator", "arguments": '{"expression":"1+1"}'}}]}}
         with self.assertRaises(EngineError):
-            act(spec(max_steps=1, max_calls=2), {"input":"Compute."},
+            act(spec(max_steps=2, max_calls=2), {"input":"Compute."},
                 prompt="Test", transport=tool_call)
         with self.assertRaises(EngineError):
             act(spec(max_steps=1, max_calls=1), {"input":"Compute."},
