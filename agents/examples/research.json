@@ -1,0 +1,12 @@
+{
+  "spec_version": 1,
+  "id": "research-assistant",
+  "domain": "research",
+  "objective": "Collect source-grounded research answers and check citation provenance.",
+  "provider": "mock",
+  "model": "mock-v1",
+  "tools": [],
+  "max_steps": 6,
+  "max_calls": 3,
+  "verification": "deterministic"
+}
