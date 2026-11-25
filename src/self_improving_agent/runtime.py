@@ -66,6 +66,20 @@ def run_tools(spec: Any, task: dict, *, deadline: float | None = None) -> tuple[
     """A task can provide an explicit calculator_expression, never arbitrary code."""
     steps: list[Step] = []
     expr = task.get("calculator_expression")
+    if expr is None and "source_query" in task:
+        if "source_search" not in spec.tools:
+            raise ToolError("Source search is not permitted")
+        from .evidence import source_search
+        results = source_search(task["source_query"], task.get("sources", []))
+        steps.append(Step("source_search", __import__("json").dumps(results), 0))
+        return steps, __import__("json").dumps(results)
+    if expr is None and "code" in task:
+        if "code_review" not in spec.tools:
+            raise ToolError("Code review is not permitted")
+        from .evidence import static_code_review
+        result = static_code_review(task["code"])
+        steps.append(Step("code_review", __import__("json").dumps(result), 0))
+        return steps, __import__("json").dumps(result)
     if expr is None:
         return steps, None
     if "calculator" not in spec.tools:
