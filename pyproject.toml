@@ -11,6 +11,9 @@ requires-python = ">=3.11"
 license = {file = "LICENSE"}
 dependencies = []
 
+[project.optional-dependencies]
+training = ["torch>=2.3", "transformers>=4.44,<6", "peft>=0.13", "accelerate>=0.34"]
+
 [project.scripts]
 agent-factory = "self_improving_agent.cli:main"
 
