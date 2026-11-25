@@ -1,5 +1,20 @@
 # Self-improving agent benchmark (experimental)
 
+## Agent factory prototype (feature branch)
+
+The original `main.py` benchmark remains available. An **additional opt-in agent factory** is being built on stacked draft PRs [#1](https://github.com/mosadev/self-improving-agent/pull/1) and [#2](https://github.com/mosadev/self-improving-agent/pull/2).
+
+```bash
+python -m pip install -e .
+agent-factory create agents/examples/engineering.json
+agent-factory run engineering-checker --task-file examples/multistep_task.json
+agent-factory improve engineering-checker --dataset data/tasks.json
+```
+
+The factory supports local agent versions, allowlisted read-only tools, small multi-step calculation plans, typed traces, dev-only prompt search, manual promotion/rollback and opt-in verified-dev memory. **Mock outputs are not evidence of real AI accuracy.** Model calls require an explicit `--allow-live`; general SFT/RL, adaptive long-horizon planning and a hardened code sandbox are **not implemented**.
+
+See [prototype usage and limitations](docs/waves-b-e.md) and [phased roadmap](plan.md) before enabling external model calls or training exports.
+
 This repository contains a reproducible, five-domain Python harness with two prompt candidates, a dev-set selection step, and a held-out test report. The default GitHub Actions workflow is free of API keys and uses a **mock** provider. Mock scores are **not AI performance measurements**.
 
 ## Local tests
