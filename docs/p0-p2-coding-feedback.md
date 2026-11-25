@@ -57,6 +57,26 @@ agent-factory evaluate-code \
 
 This command **does not generate, repair or select code**. The private test data uses the same task schema as public dev data, but with `"split": "test"`. The verifier does not protect against malicious grader-tampering code that reflects upon its harness—trusted code review and stronger isolation are necessary for adversarial evaluations.
 
+## Updated benchmark: eight-task Docker development suite
+
+The `Agent benchmark` GitHub Actions workflow has two jobs:
+
+1. The historical five-domain **mock** prompt-selection benchmark, kept unchanged for regression comparability.
+2. A **separate scripted coding-development benchmark** using the eight tasks/24 test cases in `benchmarks/coding_dev.json` and the real restricted Docker execution verifier.
+
+The coding benchmark uses explicitly hard-coded baseline/corrected function candidates in `scripts/benchmark_coding.py` to exercise the full feedback loop. It measures baseline and repaired solve rate, paired wins, Wilson 95% score intervals, attempt counts, runtime and per-task results. This is a reproducible **pipeline health check**, **not** a model intelligence, autonomous self-improvement or hidden-held-out benchmark.
+
+Run in a reviewed rootless environment with an already pinned/prepulled image:
+
+```bash
+python scripts/benchmark_coding.py \
+  --dataset benchmarks/coding_dev.json \
+  --image 'python@sha256:<real-digest>' \
+  --output results/coding_scripted_dev.json
+```
+
+The GitHub Actions workflow uses `--ci-rootful-docker` **only on its disposable runner**, records that exception and publishes `coding-scripted-benchmark` as a separate artifact. To measure an actual coding model, use `agent-factory repair-code` with a real provider and independently protected external test suite.
+
 ## Interpretation of results
 
 Development-suite `baseline_rate` and `repaired_rate` measure task completion before/after bounded feedback on the **same tasks**; they are not a generalization estimate. Wilson intervals describe binomial uncertainty but not model-run variance. The report includes per-task candidate hashes, pass counts and a warning. No model run, Groq performance claim or autonomous self-improvement success is assumed from mocked test doubles.
