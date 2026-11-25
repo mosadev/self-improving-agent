@@ -12,7 +12,7 @@ from typing import Any
 
 _DOMAINS = frozenset({"engineering", "software", "research", "business", "productivity"})
 _PROVIDERS = frozenset({"mock", "openai-compatible"})
-_TOOLS = frozenset({"calculator", "none"})
+_TOOLS = frozenset({"calculator", "source_search", "code_review", "none"})
 _ID = re.compile(r"^[a-z][a-z0-9-]{2,63}$")
 _ALLOWED = frozenset({
     "spec_version", "id", "domain", "objective", "provider",
@@ -94,7 +94,7 @@ class AgentSpec:
 def load_spec(path: str | Path) -> AgentSpec:
     p = Path(path)
     if p.suffix.lower() != ".json":
-        raise SpecError("Phase 0 accepts .json specs only; YAML input is planned for Phase 1")
+        raise SpecError("Agent specs currently use .json; general YAML is not supported")
     try:
         raw = json.loads(p.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
