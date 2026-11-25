@@ -788,5 +788,255 @@
       "priority",
       "dependency"
     ]
+  },
+  {
+    "id": "engineering-advanced-01",
+    "domain": "engineering",
+    "split": "test",
+    "category": "unit-conversion",
+    "input": "Convert 2.75 m to millimeters. Give a short calculation and end with exactly one line: FINAL ANSWER: <number> mm. Use mm as the final unit.",
+    "expected_number": "2750",
+    "expected_unit": "mm",
+    "abs_tolerance": "0.001"
+  },
+  {
+    "id": "engineering-advanced-02",
+    "domain": "engineering",
+    "split": "test",
+    "category": "unit-conversion",
+    "input": "Convert 0.036 km to meters. Give a short calculation and end with exactly one line: FINAL ANSWER: <number> m. Use m as the final unit.",
+    "expected_number": "36",
+    "expected_unit": "m",
+    "abs_tolerance": "0.001"
+  },
+  {
+    "id": "engineering-advanced-03",
+    "domain": "engineering",
+    "split": "test",
+    "category": "unit-conversion",
+    "input": "Convert 7.2 kN to newtons. Give a short calculation and end with exactly one line: FINAL ANSWER: <number> N. Use N as the final unit.",
+    "expected_number": "7200",
+    "expected_unit": "N",
+    "abs_tolerance": "0.001"
+  },
+  {
+    "id": "engineering-advanced-04",
+    "domain": "engineering",
+    "split": "test",
+    "category": "unit-conversion",
+    "input": "Convert 0.45 MPa to kPa. Give a short calculation and end with exactly one line: FINAL ANSWER: <number> kPa. Use kPa as the final unit.",
+    "expected_number": "450",
+    "expected_unit": "kPa",
+    "abs_tolerance": "0.001"
+  },
+  {
+    "id": "engineering-advanced-05",
+    "domain": "engineering",
+    "split": "test",
+    "category": "unit-conversion",
+    "input": "Convert 90 km/h to m/s. Give a short calculation and end with exactly one line: FINAL ANSWER: <number> m/s. Use m/s as the final unit.",
+    "expected_number": "25",
+    "expected_unit": "m/s",
+    "abs_tolerance": "0.001"
+  },
+  {
+    "id": "engineering-advanced-06",
+    "domain": "engineering",
+    "split": "test",
+    "category": "tolerance-stackup",
+    "input": "A worst-case stack is A=40 ±0.2 mm, B=25 ±0.1 mm, C=15 ±0.15 mm. What is the maximum A+B-C dimension? Give a short calculation and end with exactly one line: FINAL ANSWER: <number> mm. Use mm as the final unit.",
+    "expected_number": "50.45",
+    "expected_unit": "mm",
+    "abs_tolerance": "0.001"
+  },
+  {
+    "id": "engineering-advanced-07",
+    "domain": "engineering",
+    "split": "test",
+    "category": "tolerance-stackup",
+    "input": "A worst-case stack is A=80 ±0.3 mm, B=30 ±0.2 mm. What is the minimum A-B dimension? Give a short calculation and end with exactly one line: FINAL ANSWER: <number> mm. Use mm as the final unit.",
+    "expected_number": "49.5",
+    "expected_unit": "mm",
+    "abs_tolerance": "0.001"
+  },
+  {
+    "id": "engineering-advanced-08",
+    "domain": "engineering",
+    "split": "test",
+    "category": "tolerance-stackup",
+    "input": "Three plates measure 10 ±0.10 mm, 12 ±0.15 mm, and 8 ±0.05 mm. What is the maximum total thickness in worst case? Give a short calculation and end with exactly one line: FINAL ANSWER: <number> mm. Use mm as the final unit.",
+    "expected_number": "30.30",
+    "expected_unit": "mm",
+    "abs_tolerance": "0.001"
+  },
+  {
+    "id": "engineering-advanced-09",
+    "domain": "engineering",
+    "split": "test",
+    "category": "tolerance-stackup",
+    "input": "Two holes are located from opposite ends of a part with dimensions A=100 ±0.2 mm and B=35 ±0.1 mm. What is the minimum remaining A-B distance in worst case? Give a short calculation and end with exactly one line: FINAL ANSWER: <number> mm. Use mm as the final unit.",
+    "expected_number": "64.7",
+    "expected_unit": "mm",
+    "abs_tolerance": "0.001"
+  },
+  {
+    "id": "engineering-advanced-10",
+    "domain": "engineering",
+    "split": "test",
+    "category": "tolerance-stackup",
+    "input": "A shaft length A=60 ±0.25 mm fits inside a bore depth B=62 ±0.10 mm. What is the minimum clearance B-A in worst case? Give a short calculation and end with exactly one line: FINAL ANSWER: <number> mm. Use mm as the final unit.",
+    "expected_number": "1.65",
+    "expected_unit": "mm",
+    "abs_tolerance": "0.001"
+  },
+  {
+    "id": "engineering-advanced-11",
+    "domain": "engineering",
+    "split": "test",
+    "category": "dimensional-analysis",
+    "input": "A block has mass 4 kg and accelerates at 3 m/s^2. Calculate net force using F=ma. Give a short calculation and end with exactly one line: FINAL ANSWER: <number> N. Use N as the final unit.",
+    "expected_number": "12",
+    "expected_unit": "N",
+    "abs_tolerance": "0.001"
+  },
+  {
+    "id": "engineering-advanced-12",
+    "domain": "engineering",
+    "split": "test",
+    "category": "dimensional-analysis",
+    "input": "A rectangular face is 200 mm by 150 mm. Convert the face area to m^2. Give a short calculation and end with exactly one line: FINAL ANSWER: <number> m^2. Use m^2 as the final unit.",
+    "expected_number": "0.03",
+    "expected_unit": "m^2",
+    "abs_tolerance": "0.00001"
+  },
+  {
+    "id": "engineering-advanced-13",
+    "domain": "engineering",
+    "split": "test",
+    "category": "dimensional-analysis",
+    "input": "A force of 240 N acts uniformly over 0.008 m^2. Calculate pressure in kPa. Give a short calculation and end with exactly one line: FINAL ANSWER: <number> kPa. Use kPa as the final unit.",
+    "expected_number": "30",
+    "expected_unit": "kPa",
+    "abs_tolerance": "0.001"
+  },
+  {
+    "id": "engineering-advanced-14",
+    "domain": "engineering",
+    "split": "test",
+    "category": "dimensional-analysis",
+    "input": "A 12 V electrical device draws 3 A. Calculate its power using P=VI. Give a short calculation and end with exactly one line: FINAL ANSWER: <number> W. Use W as the final unit.",
+    "expected_number": "36",
+    "expected_unit": "W",
+    "abs_tolerance": "0.001"
+  },
+  {
+    "id": "engineering-advanced-15",
+    "domain": "engineering",
+    "split": "test",
+    "category": "dimensional-analysis",
+    "input": "A component has volume 250 cm^3 and density 2.7 g/cm^3. Calculate its mass in kg. Give a short calculation and end with exactly one line: FINAL ANSWER: <number> kg. Use kg as the final unit.",
+    "expected_number": "0.675",
+    "expected_unit": "kg",
+    "abs_tolerance": "0.0001"
+  },
+  {
+    "id": "engineering-advanced-16",
+    "domain": "engineering",
+    "split": "test",
+    "category": "safety-factor",
+    "input": "A bolt's ultimate tensile capacity is 120 kN and service load is 30 kN. Find factor of safety = capacity/load (dimensionless). Give a short calculation and end with exactly one line: FINAL ANSWER: <number> 1. Use 1 as the final unit.",
+    "expected_number": "4",
+    "expected_unit": "1",
+    "abs_tolerance": "0.001"
+  },
+  {
+    "id": "engineering-advanced-17",
+    "domain": "engineering",
+    "split": "test",
+    "category": "safety-factor",
+    "input": "Allowable stress is computed as 300 MPa yield strength divided by factor of safety 2.5. Find allowable stress. Give a short calculation and end with exactly one line: FINAL ANSWER: <number> MPa. Use MPa as the final unit.",
+    "expected_number": "120",
+    "expected_unit": "MPa",
+    "abs_tolerance": "0.001"
+  },
+  {
+    "id": "engineering-advanced-18",
+    "domain": "engineering",
+    "split": "test",
+    "category": "safety-factor",
+    "input": "A member has a 15 kN design load and requires factor of safety 3 against ultimate failure. Find minimum ultimate capacity in kN. Give a short calculation and end with exactly one line: FINAL ANSWER: <number> kN. Use kN as the final unit.",
+    "expected_number": "45",
+    "expected_unit": "kN",
+    "abs_tolerance": "0.001"
+  },
+  {
+    "id": "engineering-advanced-19",
+    "domain": "engineering",
+    "split": "test",
+    "category": "safety-factor",
+    "input": "A component's buckling critical load is 52 kN and applied compressive load is 13 kN. Determine buckling factor of safety. Give a short calculation and end with exactly one line: FINAL ANSWER: <number> 1. Use 1 as the final unit.",
+    "expected_number": "4",
+    "expected_unit": "1",
+    "abs_tolerance": "0.001"
+  },
+  {
+    "id": "engineering-advanced-20",
+    "domain": "engineering",
+    "split": "test",
+    "category": "safety-factor",
+    "input": "An allowable working load is 8 kN with factor of safety 2.5 against ultimate capacity. What ultimate capacity in kN is required? Give a short calculation and end with exactly one line: FINAL ANSWER: <number> kN. Use kN as the final unit.",
+    "expected_number": "20",
+    "expected_unit": "kN",
+    "abs_tolerance": "0.001"
+  },
+  {
+    "id": "engineering-advanced-21",
+    "domain": "engineering",
+    "split": "test",
+    "category": "multi-step",
+    "input": "A cylinder has a piston diameter of 40 mm and hydraulic pressure of 2 MPa. Calculate force in N using F=pπd²/4 and π=3.141592653589793. Give a short calculation and end with exactly one line: FINAL ANSWER: <number> N. Use N as the final unit.",
+    "expected_number": "2513.274",
+    "expected_unit": "N",
+    "abs_tolerance": "0.1"
+  },
+  {
+    "id": "engineering-advanced-22",
+    "domain": "engineering",
+    "split": "test",
+    "category": "multi-step",
+    "input": "A rectangular steel bar has width 20 mm, thickness 5 mm and axial tension 12 kN. Find tensile stress in MPa. Give a short calculation and end with exactly one line: FINAL ANSWER: <number> MPa. Use MPa as the final unit.",
+    "expected_number": "120",
+    "expected_unit": "MPa",
+    "abs_tolerance": "0.001"
+  },
+  {
+    "id": "engineering-advanced-23",
+    "domain": "engineering",
+    "split": "test",
+    "category": "multi-step",
+    "input": "A vehicle accelerates from rest at 2 m/s^2 for 6 s. Find travel distance in meters using s=0.5at². Give a short calculation and end with exactly one line: FINAL ANSWER: <number> m. Use m as the final unit.",
+    "expected_number": "36",
+    "expected_unit": "m",
+    "abs_tolerance": "0.001"
+  },
+  {
+    "id": "engineering-advanced-24",
+    "domain": "engineering",
+    "split": "test",
+    "category": "multi-step",
+    "input": "A pump moves 0.012 m^3/s of water through a 250 kPa pressure rise. Assume ideal operation. Find hydraulic power in kW. Give a short calculation and end with exactly one line: FINAL ANSWER: <number> kW. Use kW as the final unit.",
+    "expected_number": "3",
+    "expected_unit": "kW",
+    "abs_tolerance": "0.001"
+  },
+  {
+    "id": "engineering-advanced-25",
+    "domain": "engineering",
+    "split": "test",
+    "category": "multi-step",
+    "input": "A beam supports 2000 N uniformly shared across four identical supports. Each support has contact area 50 mm^2. Find stress at each support in MPa. Give a short calculation and end with exactly one line: FINAL ANSWER: <number> MPa. Use MPa as the final unit.",
+    "expected_number": "10",
+    "expected_unit": "MPa",
+    "abs_tolerance": "0.001"
   }
 ]
