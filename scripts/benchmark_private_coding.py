@@ -87,6 +87,18 @@ def validate_suites(dev: list[CodingTask], heldout: list[CodingTask],
             raise VerificationError("Release and dev examples overlap")
 
 
+def validate_private_files(manifest: Path, dev: Path, holdout: Path,
+                           *, minimum_tasks: int = 12) -> dict:
+    provenance = verify_manifest(manifest, dev, holdout)
+    development = load_coding_tasks(dev, split="dev")
+    release = load_coding_tasks(holdout, split="test")
+    validate_suites(development, release, min_tasks=minimum_tasks)
+    return {"validated": True, "task_count": len(development),
+            "release_case_count": sum(len(t.cases) for t in release),
+            "dataset_id": provenance["dataset_id"],
+            "manifest_sha256": _hash(manifest)}
+
+
 def _safe_score_count(task_results: list[dict], field: str) -> int:
     return sum(bool(t[field]) for t in task_results)
 
@@ -224,9 +236,14 @@ def main() -> None:
     parser.add_argument("--image", required=True)
     parser.add_argument("--spec", default="agents/examples/live-coding.json")
     parser.add_argument("--attempts", type=int, default=3)
+    parser.add_argument("--validate-only", action="store_true")
     parser.add_argument("--output", default="results/private-coding-summary.json")
     parser.add_argument("--ci-rootful-docker", action="store_true")
     args = parser.parse_args()
+    if args.validate_only:
+        print(json.dumps(validate_private_files(Path(args.manifest), Path(args.dev),
+                                                Path(args.holdout)), indent=2))
+        return
     report = run_benchmark(
         dev_path=Path(args.dev), holdout_path=Path(args.holdout),
         manifest_path=Path(args.manifest), spec_path=Path(args.spec),
