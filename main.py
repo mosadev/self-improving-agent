@@ -54,10 +54,29 @@ def solve(task,provider="mock",prompt="baseline"):
         result = json.loads(response.read_text())
     return result["choices"][0]["message"]["content"]
 def verify(output,case):
-    """Score engineering tolerance verdicts; retain lexical proxy elsewhere.
+    """Evaluate structured numerical answers and engineering verdicts.
 
-    This is verdict recognition, not a general semantic correctness judge.
+    Nonengineering tasks retain their original lexical proxy.
     """
+    if "expected_number" in case:
+        from decimal import Decimal, InvalidOperation
+        # Require a single explicit final result, not a number copied from the question.
+        matches = re.findall(
+            r"(?im)^[ \t]*FINAL ANSWER:[ \t]*"
+            r"([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)"
+            r"[ \t]+([A-Za-z0-9/^]+)[ \t]*$", output)
+        if len(matches) != 1:
+            return 0.0
+        number, unit = matches[0]
+        if unit != case["expected_unit"]:
+            return 0.0
+        try:
+            actual = Decimal(number)
+            expected = Decimal(case["expected_number"])
+            allowed = Decimal(case["abs_tolerance"])
+        except (InvalidOperation, ValueError):
+            return 0.0
+        return float(actual.is_finite() and abs(actual - expected) <= allowed)
     if case.get("domain") == "engineering" or case.get("id", "").startswith("engineering-"):
         expected = next((x.upper() for x in case["must_contain"] if x.upper() in ("PASS", "FAIL")), None)
         if expected:
