@@ -55,7 +55,9 @@ Never mount the Docker socket into the agent service.
 stdlib localhost-only API as a dedicated unprivileged user, with a constrained
 filesystem, task/memory limits and a 0700 state directory.
 `deploy/nginx-agent-factory.conf` is a TLS reverse proxy with request-size,
-connection and rate limits.
+connection and rate limits. The container-validation workflow also runs a
+real `nginx -t` parser check using a temporary self-signed CI certificate;
+this proves syntax, not production certificate provisioning.
 
 Prerequisites that cannot be completed from a GitHub source-code connection:
 1. Own a domain; provide valid DNS and ACME or independently managed TLS
