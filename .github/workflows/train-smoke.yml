@@ -1,0 +1,22 @@
+name: Optional local-model training smoke
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  training-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install optional local training dependencies
+        run: python -m pip install -e '.[training]' tokenizers
+      - name: Train one small LoRA SFT + group-relative RL step on a synthetic local model
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+          CUDA_VISIBLE_DEVICES: ''
+        run: python scripts/smoke_train.py
