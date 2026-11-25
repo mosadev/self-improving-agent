@@ -32,6 +32,8 @@ jobs:
         run: |
           python scripts/validate_sandbox.py --image "$(cat /tmp/agent-image-digest)" --ci-rootful-docker > /tmp/agent-isolation-report.json
           cat /tmp/agent-isolation-report.json
+      - name: Validate actual nginx TLS proxy configuration
+        run: bash scripts/validate_proxy.sh
       - uses: actions/upload-artifact@v6
         if: always()
         with:
