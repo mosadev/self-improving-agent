@@ -1,0 +1,36 @@
+[Unit]
+Description=Agent Factory localhost API (behind TLS proxy)
+After=network.target
+ConditionPathExists=/etc/agent-factory/api.env
+
+[Service]
+Type=simple
+User=agentfactory
+Group=agentfactory
+WorkingDirectory=/opt/self-improving-agent
+EnvironmentFile=/etc/agent-factory/api.env
+ExecStart=/opt/self-improving-agent/.venv/bin/agent-factory --state-dir /var/lib/agent-factory serve --port 8787
+Restart=on-failure
+RestartSec=5s
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SystemCallArchitectures=native
+MemoryMax=512M
+TasksMax=64
+StateDirectory=agent-factory
+StateDirectoryMode=0700
+ReadWritePaths=/var/lib/agent-factory
+
+[Install]
+WantedBy=multi-user.target
