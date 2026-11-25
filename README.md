@@ -1,10 +1,32 @@
 # Self-improving agent benchmark (experimental)
 
-## Advanced CS329A research modules (draft PR #3)
+## P0–P2: executable coding evaluation and repair (draft PR #5)
+
+An initial **execution-feedback coding agent** can generate functions, run
+independent test cases inside restricted Docker, receive failure summaries
+and attempt bounded repairs without giving the generator expected answers.
+A public eight-task development benchmark has 24 executable cases. Private
+release oracles must be supplied separately; no automatic repository writes
+or merges occur.
+
+```bash
+python -m pip install -e .
+agent-factory validate agents/examples/live-coding.json
+agent-factory create agents/examples/live-coding.json
+# Set LLM_BASE_URL / LLM_API_KEY, use a real local Docker image digest.
+agent-factory repair-code coding-repair-agent --dataset benchmarks/coding_dev.json \
+  --image 'python@sha256:<real-digest>' --allow-live --approve-execution
+```
+
+See [P0–P2 documentation](docs/p0-p2-coding-feedback.md) and
+[draft PR #5](https://github.com/mosadev/self-improving-agent/pull/5).
+**CI's scripted repair demonstration is not proof of real-model learning.**
+
+## Advanced CS329A research modules
 
 Additional opt-in capabilities include `best-of-N`/`beam`/`UCT` verifier-guided search, bounded plan/act/observe and retry/replanning, genuine local LoRA SFT and group-relative policy-gradient training, local trained-adapter inference, a fail-closed digest-pinned Docker Python execution adapter, and an authenticated loopback HTTP API with a browser dashboard.
 
-**Do not mistake the presence of these implementations for a production safety certification or empirical proof of improved LLM accuracy.** Heavy training and Docker integration require local runtime checks. For setup and limits, see [advanced implementation guide](docs/advanced-course.md), [plan.md](plan.md), and [draft PR #3](https://github.com/mosadev/self-improving-agent/pull/3).
+**Do not mistake the presence of these implementations for a production safety certification or empirical proof of improved LLM accuracy.** Heavy training and Docker integration require local runtime checks. For setup and limits, see [advanced implementation guide](docs/advanced-course.md), [plan.md](plan.md), and [merged PR #3](https://github.com/mosadev/self-improving-agent/pull/3).
 
 ```bash
 agent-factory search engineering-checker --method beam --budget 12
@@ -12,9 +34,9 @@ agent-factory execute-plan --plan-file examples/advanced-plan.json
 AGENT_FACTORY_TOKEN='your-own-strong-random-secret' agent-factory serve --port 8787
 ```
 
-## Agent factory prototype (feature branch)
+## Agent factory prototype
 
-The original `main.py` benchmark remains available. An **additional opt-in agent factory** is being built on stacked draft PRs [#1](https://github.com/mosadev/self-improving-agent/pull/1) and [#2](https://github.com/mosadev/self-improving-agent/pull/2).
+The original `main.py` benchmark remains available. The **opt-in agent factory** was introduced in merged PRs [#1](https://github.com/mosadev/self-improving-agent/pull/1) and [#2](https://github.com/mosadev/self-improving-agent/pull/2).
 
 ```bash
 python -m pip install -e .
@@ -23,7 +45,7 @@ agent-factory run engineering-checker --task-file examples/multistep_task.json
 agent-factory improve engineering-checker --dataset data/tasks.json
 ```
 
-The factory supports local agent versions, allowlisted read-only tools, small multi-step calculation plans, typed traces, dev-only prompt search, manual promotion/rollback and opt-in verified-dev memory. **Mock outputs are not evidence of real AI accuracy.** Model calls require an explicit `--allow-live`; general SFT/RL, adaptive long-horizon planning and a hardened code sandbox are **not implemented**.
+The factory supports local agent versions, allowlisted read-only tools, small multi-step calculation plans, typed traces, dev-only prompt search, manual promotion/rollback and opt-in verified-dev memory. **Mock outputs are not evidence of real AI accuracy.** Model calls require an explicit `--allow-live`; broad model-learning gains, robust long-horizon generalization and production-grade sandbox certification have **not been demonstrated**.
 
 See [prototype usage and limitations](docs/waves-b-e.md) and [phased roadmap](plan.md) before enabling external model calls or training exports.
 
