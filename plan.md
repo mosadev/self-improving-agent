@@ -1,6 +1,6 @@
 # PLAN — Self-Improving Agent Factory
 
-Status: **proposed architecture; implementation not started**  
+Status: **implementation started (Phase 0 on `feat/phase0-agent-factory-foundation`); later phases are planned**  
 Repository: [mosadev/self-improving-agent](https://github.com/mosadev/self-improving-agent)  
 Course basis: [Stanford CS329A — Self-Improving AI Agents (Autumn 2025)](https://cs329a.stanford.edu/)  
 Local course-kit location supplied by the project owner: `~/Documents/courses/stanford_cs329a_local_course_kit/stanford_cs329a_local`
@@ -101,6 +101,31 @@ The lecture mappings below reference the **official syllabus topics**, not unver
 
 **Implementation order:** phases 0–2 first (trustworthy substrate), 3–5 next (behavioral self-improvement), 6 for useful generated agents, and 7–8 when the earlier phases are stable. Every phase ships with tests and an example, rather than completing all architecture up front.
 
+## 4A. Recommended phased delivery strategy (execution plan)
+
+**Recommendation: deliver small vertical slices in separate reviewable PRs rather than building every course feature in one rewrite.** Prioritize a usable, testable agent factory before autonomy or training. Keep the existing Groq benchmark and `main.py` CLI running throughout. Do not merge a phase merely because mock scores increase.
+
+| Delivery wave | Phase(s) | What users can do at the end | Gate before advancing |
+|---|---|---|---|
+| **Wave A: reproducible foundation** | **0** | Install package, validate versioned agent specs, inspect a baseline, run legacy commands | Clean install, representative specs validate, mock CI and live workflow remain compatible |
+| **Wave B: usable agent factory** | **1–2** | Generate isolated agents, use allowlisted tools, run real tasks, inspect typed verification and traces | End-to-end demo with **two different agents**, deterministic tests, data split checks, tool safety tests |
+| **Wave C: learning from feedback** | **3 and 5 (first slice)** | Search candidate prompts/plans on dev, compare to baseline, save proposals and explicitly approve promotion | Measurable improvement on predeclared dev cases, independent test remains untouched, rollback works |
+| **Wave D: long-horizon capability** | **4 and 6** | Generate planning/memory-enabled engineering, coding, and research agents with bounded tools | Tool-recovery and long-horizon tasks pass; no unapproved repo writes or external side effects |
+| **Wave E: advanced research** | **7, then 8** | Optionally train from verified trajectories; operate with registry, audit and monitoring | Fresh held-out results demonstrate value over simpler approaches; safety and cost gates remain green |
+
+**Detailed implementation order and PR checkpoints:**
+1. **PR-01 / Phase 0 (now):** `pyproject.toml`, installable package, validated agent-spec data contract, example specs, compatibility tests, baseline documentation. **No dynamic tools or autonomous changes yet.**
+2. **PR-02 / Phase 1a:** `create`, `run`, `inspect` with immutable versioned manifests, minimal mock runner and safe calculator, explicit step/time limits.
+3. **PR-03 / Phase 1b + Phase 2:** tool registry with capability permissions; typed traces; deterministic verifiers; dev/test separation; replay and negative security tests.
+4. **PR-04 / Phase 3:** budgeted test-time search, self-consistency and reranking, with cost/accuracy reports and a replayable baseline.
+5. **PR-05 / Phase 5:** failure-driven mutation search, agent candidate lineage, approval-only promotion, rollback; ensure the improvement loop never reads protected test tasks during candidate selection.
+6. **PR-06 / Phase 4 + Phase 6:** bounded planner/memory and three agent templates; research grounding, sandboxed software tests, coding PR proposals (no auto merge).
+7. **PR-07 / Phase 7–8:** optional SFT/preference/RL research, governance, observability and service/UI, after benchmarking the previous waves.
+
+**Operating rules:** a PR must include a minimal runnable example, unit/integration tests, a risk/rollback note, and clear acceptance evidence. Review/approve each PR before merging. Feature flags gate remote API calls, code execution and training; mock-only CI is the default. Update this plan's status after each merged milestone, not after aspirational code is merely committed.
+
+**What is intentionally excluded from PR-01:** autonomous agent generation/execution, planner, memory, self-modifying code, training and protected-holdout optimization. Those belong to later waves.
+
 ## 5. Improvement algorithm (proposed)
 
 ```python
@@ -199,4 +224,4 @@ Official Stanford GitHub organization: https://github.com/stanford-cs329a
 | Augmenting Agents with Memory | `memory/`, retrieval lifecycle |
 | Agentic Evaluations & Long-Horizon Tasks | `evaluation/`, long-horizon suite |
 
-**Actionable next step:** Implement PR-01 after reviewing this plan and checking the local homework materials for assignment-specific requirements.
+**Current action:** Implement PR-01 on a feature branch and open a reviewable pull request. Compare local course homework materials before claiming assignment-level coverage.
