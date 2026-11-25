@@ -41,6 +41,8 @@ def main(argv: list[str] | None = None) -> int:
         sub.add_argument("agent_id")
         sub.add_argument("--dataset", default="data/tasks.json")
         sub.add_argument("--allow-live", action="store_true")
+        sub.add_argument("--agent-loop", action="store_true",
+                         help="Use bounded model-selected tools; requires --allow-live")
         if name == "evaluate":
             sub.add_argument("--split", choices=("dev", "test", "adversarial", "safety"), default="dev")
             sub.add_argument("--release-check", action="store_true",
@@ -163,7 +165,8 @@ def main(argv: list[str] | None = None) -> int:
                 raise EngineError("Protected test evaluation requires --release-check")
             tasks = load_tasks(args.dataset, split=args.split, domain=spec.domain)
             report = evaluate(spec, tasks, prompt=prompt, split=args.split,
-                              allow_live=args.allow_live, max_cases=args.max_cases)
+                              allow_live=args.allow_live, max_cases=args.max_cases,
+                              agent_loop=args.agent_loop)
             report["revision"] = manifest["revision"]
             path = store.save_report(args.agent_id, "evaluate-" + args.split + "-" + manifest["revision"], report)
             _emit({"score": report["score"], "passed": report["passed"],
@@ -174,7 +177,8 @@ def main(argv: list[str] | None = None) -> int:
             tasks = load_tasks(args.dataset, split="dev", domain=spec.domain)
             result = search_candidates(spec, tasks, baseline_prompt=prompt,
                                        allow_live=args.allow_live,
-                                       max_candidates=args.max_candidates)
+                                       max_candidates=args.max_candidates,
+                                       agent_loop=args.agent_loop)
             if result["proposal"] is not None:
                 revision = store.propose(args.agent_id, result["proposal"]["prompt"],
                                          source="dev-only-search")
