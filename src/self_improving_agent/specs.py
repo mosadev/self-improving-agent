@@ -12,7 +12,7 @@ from typing import Any
 
 _DOMAINS = frozenset({"engineering", "software", "research", "business", "productivity"})
 _PROVIDERS = frozenset({"mock", "openai-compatible"})
-_TOOLS = frozenset({"calculator", "none"})
+_TOOLS = frozenset({"calculator", "source_search", "code_review", "none"})
 _ID = re.compile(r"^[a-z][a-z0-9-]{2,63}$")
 _ALLOWED = frozenset({
     "spec_version", "id", "domain", "objective", "provider",
@@ -49,11 +49,11 @@ class AgentSpec:
             raise SpecError("spec_version must be 1")
         if not isinstance(obj["id"], str) or not _ID.fullmatch(obj["id"]):
             raise SpecError("id must be a lowercase slug (3-64 chars)")
-        if obj["domain"] not in _DOMAINS:
+        if not isinstance(obj["domain"], str) or obj["domain"] not in _DOMAINS:
             raise SpecError("Unsupported domain")
         if not isinstance(obj["objective"], str) or not (10 <= len(obj["objective"].strip()) <= 1000):
             raise SpecError("objective must be 10-1000 characters")
-        if obj["provider"] not in _PROVIDERS:
+        if not isinstance(obj["provider"], str) or obj["provider"] not in _PROVIDERS:
             raise SpecError("Unsupported provider")
         if not isinstance(obj["model"], str) or not obj["model"].strip() or len(obj["model"]) > 128:
             raise SpecError("model must be a nonempty model identifier")
@@ -68,7 +68,7 @@ class AgentSpec:
                 raise SpecError(f"{field} must be an integer between 1 and 100")
         if obj["max_calls"] > obj["max_steps"]:
             raise SpecError("max_calls cannot exceed max_steps")
-        if obj["verification"] not in ("numeric", "deterministic", "lexical"):
+        if not isinstance(obj["verification"], str) or obj["verification"] not in ("numeric", "deterministic", "lexical"):
             raise SpecError("Unsupported verifier")
         if obj["domain"] == "engineering" and obj["verification"] == "lexical":
             raise SpecError("Engineering agents require numeric or deterministic verification")
@@ -94,7 +94,7 @@ class AgentSpec:
 def load_spec(path: str | Path) -> AgentSpec:
     p = Path(path)
     if p.suffix.lower() != ".json":
-        raise SpecError("Phase 0 accepts .json specs only; YAML input is planned for Phase 1")
+        raise SpecError("Agent specs currently use .json; general YAML is not supported")
     try:
         raw = json.loads(p.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:

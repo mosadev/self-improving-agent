@@ -1,0 +1,14 @@
+{
+  "id": "engineering-two-step",
+  "domain": "engineering",
+  "split": "dev",
+  "input": "Convert 12 kN into N and divide the result equally across four supports. Return force per support.",
+  "calculations": [
+    "12*1000",
+    "previous/4"
+  ],
+  "expected_number": "3000",
+  "expected_unit": "N",
+  "abs_tolerance": "0",
+  "category": "multi-step"
+}

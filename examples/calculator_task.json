@@ -1,0 +1,10 @@
+{
+  "id": "sample-engineering",
+  "domain": "engineering",
+  "split": "dev",
+  "input": "Calculate 12 kN in N.",
+  "calculator_expression": "12*1000",
+  "expected_number": "12000",
+  "expected_unit": "N",
+  "abs_tolerance": "0"
+}

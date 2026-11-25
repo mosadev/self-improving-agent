@@ -1,6 +1,6 @@
 # PLAN — Self-Improving Agent Factory
 
-Status: **implementation started (Phase 0 on `feat/phase0-agent-factory-foundation`); later phases are planned**  
+Status: **Phase 0 implemented in draft PR #1; partial working slices of Waves B–E implemented in draft PR #2; comprehensive course coverage remains in progress**  
 Repository: [mosadev/self-improving-agent](https://github.com/mosadev/self-improving-agent)  
 Course basis: [Stanford CS329A — Self-Improving AI Agents (Autumn 2025)](https://cs329a.stanford.edu/)  
 Local course-kit location supplied by the project owner: `~/Documents/courses/stanford_cs329a_local_course_kit/stanford_cs329a_local`
@@ -125,6 +125,20 @@ The lecture mappings below reference the **official syllabus topics**, not unver
 **Operating rules:** a PR must include a minimal runnable example, unit/integration tests, a risk/rollback note, and clear acceptance evidence. Review/approve each PR before merging. Feature flags gate remote API calls, code execution and training; mock-only CI is the default. Update this plan's status after each merged milestone, not after aspirational code is merely committed.
 
 **What is intentionally excluded from PR-01:** autonomous agent generation/execution, planner, memory, self-modifying code, training and protected-holdout optimization. Those belong to later waves.
+
+## 4B. Implementation checkpoint — 2026-11-25
+
+**PR #1:** [Phase 0 foundation](https://github.com/mosadev/self-improving-agent/pull/1) is still open. **PR #2:** [Agent factory prototype](https://github.com/mosadev/self-improving-agent/pull/2) is stacked onto the Phase 0 branch, not merged into `main`. Merge them in order, only after CI/review.
+
+**Prototype slices landed on PR #2 (subject to CI):**
+- **Wave B:** create/run/inspect CLI, versioned JSON specs, calculator, read-only source search and static coding review, typed traces and independent numeric grading.
+- **Wave C:** prompt-candidate search **only on dev**, failure reports, immutable revision lineage, explicit approval on promotion and rollback.
+- **Wave D:** bounded sequential calculations with a previous-result dependency, opt-in verified development memory, research/coding templates.
+- **Wave E:** local metrics (categories, finish reason, usage, latency), JSON report artifacts and opt-in verified development feedback export. **This is not LLM weight training.**
+
+**Not implemented and not to be claimed complete:** general open-ended mutation or verifier-guided beam/MCTS, full long-horizon LLM planner, tool isolation by hardened containers, robust executable grading for software/research, trained memory/RL model, production API/dashboard, live-model generalization evidence for the new factory. These require separate PRs, realistic benchmarks and security review. Refer to [docs/waves-b-e.md](docs/waves-b-e.md) for commands and limitation matrix.
+
+**Revised next PR sequence:** after reviewing PR #2, add (i) independently tested executable verifiers and better datasets; (ii) test-time search/planning and recovery loops; (iii) optional SFT/RL experiments with licensed datasets and compute; (iv) production isolation, policies and observability. Do **not** skip the gates simply because a proof-of-concept module exists.
 
 ## 5. Improvement algorithm (proposed)
 

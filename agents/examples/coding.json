@@ -1,0 +1,14 @@
+{
+  "spec_version": 1,
+  "id": "python-code-reviewer",
+  "domain": "software",
+  "objective": "Inspect Python code for syntax issues and suspicious dynamic execution without running it.",
+  "provider": "mock",
+  "model": "mock-v1",
+  "tools": [
+    "code_review"
+  ],
+  "max_steps": 8,
+  "max_calls": 4,
+  "verification": "deterministic"
+}

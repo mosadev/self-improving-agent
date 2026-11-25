@@ -1,0 +1,17 @@
+{
+  "id": "sample-research",
+  "domain": "research",
+  "split": "dev",
+  "input": "Find material about verification.",
+  "source_query": "robust verification evidence",
+  "sources": [
+    {
+      "id": "course-notes",
+      "text": "Robust verification relies on independently checked evidence and executable tests."
+    },
+    {
+      "id": "agent-readme",
+      "text": "Agents may plan actions and use tools."
+    }
+  ]
+}
