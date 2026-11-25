@@ -11,12 +11,12 @@ import re
 from typing import Any
 
 _DOMAINS = frozenset({"engineering", "software", "research", "business", "productivity"})
-_PROVIDERS = frozenset({"mock", "openai-compatible"})
+_PROVIDERS = frozenset({"mock", "openai-compatible", "local-transformers"})
 _TOOLS = frozenset({"calculator", "source_search", "code_review", "none"})
 _ID = re.compile(r"^[a-z][a-z0-9-]{2,63}$")
 _ALLOWED = frozenset({
     "spec_version", "id", "domain", "objective", "provider",
-    "model", "tools", "max_steps", "max_calls", "verification",
+    "model", "adapter_path", "tools", "max_steps", "max_calls", "verification",
 })
 
 
@@ -36,13 +36,14 @@ class AgentSpec:
     max_steps: int
     max_calls: int
     verification: str
+    adapter_path: str | None = None
 
     @classmethod
     def from_dict(cls, obj: Any) -> AgentSpec:
         if not isinstance(obj, dict):
             raise SpecError("Agent spec must be a JSON object")
         extra = set(obj) - _ALLOWED
-        missing = _ALLOWED - set(obj)
+        missing = (_ALLOWED - {"adapter_path"}) - set(obj)
         if missing or extra:
             raise SpecError(f"Unexpected or missing spec fields: missing={sorted(missing)}, extra={sorted(extra)}")
         if type(obj["spec_version"]) is not int or obj["spec_version"] != 1:
@@ -63,7 +64,14 @@ class AgentSpec:
             raise SpecError("tools must be a unique allowlisted list")
         if "none" in obj["tools"] and len(obj["tools"]) > 1:
             raise SpecError("none cannot be combined with other tools")
+        adapter = obj.get("adapter_path")
+        if adapter is not None:
+            if not isinstance(adapter, str) or not adapter.strip() or len(adapter) > 512:
+                raise SpecError("adapter_path must be a local directory path")
+            if obj["provider"] != "local-transformers":
+                raise SpecError("adapter_path requires local-transformers provider")
         for field in ("max_steps", "max_calls"):
+
             if type(obj[field]) is not int or not 1 <= obj[field] <= 100:
                 raise SpecError(f"{field} must be an integer between 1 and 100")
         if obj["max_calls"] > obj["max_steps"]:
@@ -77,18 +85,21 @@ class AgentSpec:
             objective=obj["objective"].strip(), provider=obj["provider"],
             model=obj["model"].strip(), tools=tuple(obj["tools"]),
             max_steps=obj["max_steps"], max_calls=obj["max_calls"],
-            verification=obj["verification"],
+            verification=obj["verification"], adapter_path=adapter,
         )
 
     def manifest(self) -> dict[str, Any]:
         """Public, credential-free configuration manifest."""
-        return {
+        manifest = {
             "spec_version": self.spec_version, "id": self.id,
             "domain": self.domain, "objective": self.objective,
             "provider": self.provider, "model": self.model,
             "tools": list(self.tools), "max_steps": self.max_steps,
             "max_calls": self.max_calls, "verification": self.verification,
         }
+        if self.adapter_path is not None:
+            manifest["adapter_path"] = self.adapter_path
+        return manifest
 
 
 def load_spec(path: str | Path) -> AgentSpec:
