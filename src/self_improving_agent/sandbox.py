@@ -32,6 +32,22 @@ class SandboxResult:
     isolation: str = "docker-restricted"
 
 
+def _docker_env() -> dict[str, str]:
+    """Minimal local-Docker environment (never pass LLM credentials)."""
+    env = {"PATH": os.defpath, "HOME": str(Path.home())}
+    socket = os.getenv("DOCKER_HOST", "")
+    runtime = os.getenv("XDG_RUNTIME_DIR", "")
+    if socket and not re.fullmatch(r"unix:///run/user/[0-9]+/docker\\.sock", socket):
+        raise SandboxError("Only a local rootless Unix Docker socket is allowed")
+    if runtime and not re.fullmatch(r"/run/user/[0-9]+", runtime):
+        raise SandboxError("Invalid XDG_RUNTIME_DIR")
+    if socket:
+        env["DOCKER_HOST"] = socket
+    if runtime:
+        env["XDG_RUNTIME_DIR"] = runtime
+    return env
+
+
 def docker_command(image: str, workspace: Path, *, timeout: int = 10) -> list[str]:
     if not isinstance(image, str) or not _IMAGE.fullmatch(image):
         raise SandboxError("Docker image must be pinned by sha256 digest")
@@ -67,7 +83,7 @@ def execute_python(
                 check = subprocess.run(
                     ["docker", "info", "--format", "{{json .SecurityOptions}}"],
                     capture_output=True, text=True, timeout=5, check=True,
-                    env={"PATH": os.defpath})
+                    env=_docker_env())
                 options = json.loads(check.stdout)
                 if not isinstance(options, list) or not any(
                     "rootless" in str(item).lower() for item in options
