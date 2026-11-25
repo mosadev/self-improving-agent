@@ -16,11 +16,11 @@ This change implements an initial working vertical slice for priorities [P0–P2
 
 ## Setup
 
-Install from a review branch, then create a **distinct software agent with `provider: openai-compatible`** and a real model ID. The existing sample coding spec is deliberately `mock` and is **not** accepted for real repair.
+Install from the review branch and use the opt-in [`agents/examples/live-coding.json`](../agents/examples/live-coding.json) software agent; it uses an OpenAI-compatible provider and a configurable model ID. The older `coding.json` mock example is **not** accepted for real repair.
 
 ```bash
 python -m pip install -e .
-agent-factory create path/to/your-openai-compatible-coding-agent.json
+agent-factory create agents/examples/live-coding.json
 ```
 
 Use trusted HTTPS endpoint credentials in the runtime environment, not in the agent spec:
@@ -41,7 +41,7 @@ agent-factory repair-code <your-agent-id> \
   --allow-live --approve-execution
 ```
 
-The report is saved in `.agent-factory/<agent-id>/reports/coding-repair-dev.json`. Best candidate source files are stored privately in `.agent-factory/<agent-id>/coding_candidates/`; **review them before using them**. Passing the public development tests does not make a code candidate trustworthy or deployable.
+The report is saved in `.agent-factory/coding-repair-agent/reports/coding-repair-dev.json`. Best candidate source files are stored privately in `.agent-factory/<agent-id>/coding_candidates/`; **review them before using them**. Passing the public development tests does not make a code candidate trustworthy or deployable.
 
 ### Frozen, external held-out evaluation
 
