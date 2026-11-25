@@ -24,7 +24,9 @@ def main(argv: list[str] | None = None) -> int:
         sub.add_argument("spec", help="Path to a v1 JSON AgentSpec, or ID for inspect")
     run = commands.add_parser("run")
     run.add_argument("agent_id")
-    run.add_argument("--input", required=True, help="Task text")
+    task_source = run.add_mutually_exclusive_group(required=True)
+    task_source.add_argument("--input", help="Task text")
+    task_source.add_argument("--task-file", help="JSON task with optional allowlisted tool request")
     run.add_argument("--expression", help="Optional calculator expression")
     run.add_argument("--unit", default="1", help="Calculator result unit")
     run.add_argument("--allow-live", action="store_true")
@@ -51,6 +53,11 @@ def main(argv: list[str] | None = None) -> int:
     rollback.add_argument("--approve", action="store_true")
     history = commands.add_parser("history")
     history.add_argument("agent_id")
+    remember = commands.add_parser("remember")
+    remember.add_argument("agent_id")
+    remember.add_argument("--task-file", required=True)
+    remember.add_argument("--answer", required=True)
+    remember.add_argument("--approve", action="store_true")
     memory = commands.add_parser("memory-clear")
     memory.add_argument("agent_id")
     memory.add_argument("--approve", action="store_true")
@@ -81,6 +88,22 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "history":
             _emit(store.state(args.agent_id))
             return 0
+        if args.command == "remember":
+            from .engine import grade
+            if not args.approve:
+                raise StoreError("Memory writes require explicit --approve")
+            task = json.loads(Path(args.task_file).read_text())
+            if task.get("split") != "dev":
+                raise EngineError("Only development tasks may be remembered")
+            if task.get("domain") != AgentSpec.from_dict(store.get(args.agent_id)["spec"]).domain:
+                raise EngineError("Task domain mismatch")
+            verified = grade(args.answer, task) == 1.0
+            if not verified:
+                raise EngineError("Answer did not pass independent verification")
+            EpisodicMemory(store._agent(args.agent_id) / "memory.json").remember(
+                task["input"], args.answer, split="dev", verified=True)
+            _emit({"remembered": task["id"], "verified": True})
+            return 0
         if args.command == "memory-clear":
             if not args.approve:
                 raise StoreError("Deleting memory requires explicit --approve")
@@ -91,7 +114,7 @@ def main(argv: list[str] | None = None) -> int:
         spec = AgentSpec.from_dict(manifest["spec"])
         prompt = manifest["prompt"]
         if args.command == "run":
-            task = {"input": args.input}
+            task = json.loads(Path(args.task_file).read_text()) if args.task_file else {"input": args.input}
             if args.expression is not None:
                 task.update(calculator_expression=args.expression, expected_unit=args.unit)
             memory = EpisodicMemory(store._agent(args.agent_id) / "memory.json") if args.remember_dev else None
