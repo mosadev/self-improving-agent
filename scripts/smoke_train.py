@@ -81,10 +81,11 @@ def main() -> None:
         }) + "\n")
         rl_result = train(TrainingConfig(
             "grpo", str(model_root), str(rl),
-            str(root / "rl-output"), steps=1, max_tokens=64, group_size=2),
+            str(root / "rl-output"), steps=2, max_tokens=64, group_size=8, reward_mode="token_overlap",
             approved=True)
         assert Path(rl_result["adapter_path"]).is_dir()
         _load(str(model_root), rl_result["adapter_path"])
+        assert rl_result["optimizer_updates_applied"] > 0, "RL reward samples gave no policy gradient"
         report = {
             "model": "random tiny GPT2 synthetic",
             "train_loss_before": before_train,
@@ -93,6 +94,7 @@ def main() -> None:
             "heldout_loss_after": after_heldout,
             "sft_optimizer_updates": sft_result["optimizer_updates_applied"],
             "rl_optimizer_updates": rl_result["optimizer_updates_applied"],
+            "rl_reward_mode": "token_overlap (training-only partial-credit heuristic)",
             "rl_mean_rewards": [
                 item["mean_reward"] for item in json.loads(
                     Path(rl_result["report_path"]).read_text())["training_history"]
