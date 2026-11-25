@@ -103,6 +103,22 @@ verification unless dataset provenance is checked. A verified-data export
 can be produced via the existing `export-feedback` command. The user
 remains responsible for training dataset licenses, privacy and quality.
 
+### Use a trained adapter in an agent
+
+After training, create a new agent specification with
+`"provider": "local-transformers"`, `"model": "/absolute/path/to/local/base-model"`,
+and `"adapter_path": "/absolute/path/to/adapter"`. The runtime uses
+`local_files_only=True` and refuses to load remote Python model code.
+Run `agent-factory create your-agent.json` followed by
+`agent-factory evaluate <agent-id> --dataset ... --split dev --allow-live`.
+The `--allow-live` flag also gates this local, compute-intensive inference.
+
+**Model loader security:** only use trusted local checkpoints and adapters;
+model serialization formats and third-party dependencies can have security
+risks despite `trust_remote_code=False`. A separate, never-before-used
+held-out suite is needed to establish whether a trained adapter improved
+quality over the untrained baseline.
+
 ## 4. Restricted code execution
 
 `sandbox.py` provides an **opt-in, fail-closed** Docker execution adapter:
