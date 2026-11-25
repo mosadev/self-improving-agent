@@ -79,9 +79,14 @@ def main(argv: list[str] | None = None) -> int:
     add_parsers(commands)
     from .coding_cli import add_parsers as add_coding_parsers, dispatch as dispatch_coding
     add_coding_parsers(commands)
+    from .dev_team_cli import add_parsers as add_dev_team_parsers, dispatch as dispatch_dev_team
+    add_dev_team_parsers(commands)
     args = parser.parse_args(argv)
     store = AgentStore(args.state_dir)
     try:
+        if args.command in ("dev-plan", "dev-implement", "dev-review", "dev-revise"):
+            _emit(dispatch_dev_team(args))
+            return 0
         if args.command in ("repair-code", "evaluate-code"):
             _emit(dispatch_coding(args, store))
             return 0

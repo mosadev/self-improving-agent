@@ -1,5 +1,14 @@
 # Self-improving agent benchmark (experimental)
 
+## GitHub feature development agents (human-gated MVP)
+
+The new [development team workflow](docs/development-team.md) provides
+three model-driven roles: **feature planner → scoped implementer → advisory PR reviewer**.
+It can turn a GitHub issue into an approved plan, bounded source-file edits in an
+isolated worktree, a draft PR, and review findings. It requires explicit approval
+for writes/publishing and never merges a PR automatically. GitHub CLI and a
+configured live model are required; see the guide for commands and limitations.
+
 ## Automated private coding benchmark (opt-in)
 
 [Private benchmark setup and security model](docs/private-coding-benchmark.md) describes how to connect a **separately curated, private, pinned** coding task suite to a weekly or manually dispatched Groq evaluation. The workflow publishes paired baseline/repair scores without uploading hidden answers. It remains disabled until `PRIVATE_BENCHMARK_ENABLED=true` and the private repository credentials are configured; no independently curated private dataset has been connected here yet.
