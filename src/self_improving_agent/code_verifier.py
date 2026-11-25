@@ -97,9 +97,11 @@ class CodeResult:
 
 
 def _harness(source: str, task: CodingTask, nonce: str) -> str:
-    """Wrap independent unit cases; candidate source is not informed of cases.
+    """Build a sandbox script from candidate code and test *inputs*.
 
-    No imports or local files outside the container are exposed to candidate.
+    The generator receives no tests; candidate runtime may inspect test inputs
+    in the script, but expected answers never enter the sandbox. This is not
+    an adversarially tamper-proof grader.
     """
     # Only test inputs cross the sandbox boundary; expected outputs stay outside.
     data = json.dumps([{"args": c["args"], "kwargs": c["kwargs"]}
