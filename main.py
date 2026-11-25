@@ -36,6 +36,13 @@ def solve(task,provider="mock",prompt="baseline"):
             "--output", str(response), "--write-out", "%{http_code}",
             url + "/chat/completions"
         ]
+        # Optional pacing for Groq's requests-per-minute free-tier limit.
+        import time
+        delay = float(os.getenv("LLM_REQUEST_DELAY_SECONDS", "0"))
+        if not 0 <= delay <= 30:
+            raise ValueError("LLM_REQUEST_DELAY_SECONDS must be between 0 and 30")
+        if delay:
+            time.sleep(delay)
         try:
             completed = subprocess.run(command, capture_output=True, text=True, timeout=50)
         except (OSError, subprocess.TimeoutExpired):
