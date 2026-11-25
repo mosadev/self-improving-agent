@@ -172,6 +172,30 @@ class TrainingContractTests(unittest.TestCase):
             train(config, approved=True)
 
 
+class LocalModelIntegrationTests(unittest.TestCase):
+    def test_local_spec_roundtrip_and_opt_in(self):
+        from self_improving_agent.engine import EngineError, execute
+        from self_improving_agent.local_model import generate, LocalModelError
+        from self_improving_agent.specs import AgentSpec
+        from unittest.mock import patch
+        template = load_spec(ROOT/"agents/examples/engineering.json").manifest()
+        local = AgentSpec.from_dict({**template, "provider": "local-transformers",
+                                     "model": "/tmp/approved-local-model",
+                                     "adapter_path": "/tmp/approved-local-adapter"})
+        self.assertEqual(local.adapter_path, "/tmp/approved-local-adapter")
+        self.assertEqual(AgentSpec.from_dict(local.manifest()), local)
+        with self.assertRaises(EngineError):
+            execute(local, {"input": "Compute 2+2"}, prompt="Calculate", allow_live=False)
+        with patch("self_improving_agent.local_model._load",
+                   return_value=(None, None, None)), patch(
+                   "self_improving_agent.local_model.generate",
+                   return_value=("FINAL ANSWER: 4 1", "stop", {"total_tokens":5})):
+            result = execute(local, {"input": "Compute 2+2"}, prompt="Calculate", allow_live=True)
+        self.assertEqual(result.answer, "FINAL ANSWER: 4 1")
+        with self.assertRaises(ValueError):
+            AgentSpec.from_dict({**template, "adapter_path": "/untrusted/adapter"})
+
+
 class APIServiceTests(unittest.TestCase):
     def test_http_auth_create_run_and_reject_bad_input(self):
         with tempfile.TemporaryDirectory() as root:
