@@ -36,6 +36,14 @@ class ReleaseSecurityTests(unittest.TestCase):
             "read_only_workspace", "no_new_privileges", "capabilities_dropped"
         })
 
+    def test_docker_output_cap_is_configured(self):
+        import inspect
+        from self_improving_agent import sandbox
+        source = inspect.getsource(sandbox.execute_python)
+        self.assertIn("RLIMIT_FSIZE", source)
+        self.assertIn("65536", source)
+        self.assertIn("stdin=subprocess.DEVNULL", source)
+
     def test_rootless_socket_env_rejects_remote_and_clears_credentials(self):
         import os
         from unittest.mock import patch
