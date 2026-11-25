@@ -55,7 +55,7 @@ class DevTeamTests(unittest.TestCase):
         if args[0] == "gh" and args[1:3] == ["pr", "view"]:
             return json.dumps({"title": "Feature PR", "body": "Adds helper",
                                "url": "https://github.com/example/demo/pull/15",
-                               "headRefOid": SHA})
+                               "headRefOid": SHA, "headRefName": "agent/issue-12-aaaaaaaa"})
         if args[0] == "gh" and args[1:3] == ["pr", "diff"]:
             return "diff --git a/src/example.py b/src/example.py\n+def value(): return 2\n"
         if args[0] == "gh" and args[1:3] == ["pr", "create"]:
@@ -156,6 +156,18 @@ class DevTeamTests(unittest.TestCase):
         self.assertTrue(output["human_review_required"])
         self.assertEqual(output["verdict"], "changes_requested")
         self.assertFalse(any(x[:3] == ["gh", "pr", "comment"] for x in self.calls))
+
+    def test_reviewer_rejects_wrong_feature_branch(self):
+        def wrong_gh(args, *, cwd=None):
+            if args[:3] == ["gh", "pr", "view"]:
+                return json.dumps({"title":"Unrelated", "body":"Different task",
+                                   "headRefOid":SHA, "headRefName":"other-branch"})
+            return self.command(args, cwd=cwd)
+        with self.assertRaisesRegex(DevTeamError, "does not match"):
+            review_pr(self.repo, 15, self.planfile, SPEC,
+                      model_call=fake_model({"verdict":"no_blocking_findings",
+                                             "summary":"Unrelated code reviewed",
+                                             "findings":[]}), gh=wrong_gh)
 
     def test_review_comment_only_with_explicit_opt_in(self):
         result = review_pr(self.repo, 15, self.planfile, SPEC, post_comment=True,
