@@ -10,6 +10,19 @@ import tempfile
 from self_improving_agent.model_training import TrainingConfig, train
 from self_improving_agent.local_model import _load
 
+def nll(tokenizer, model, instruction: str, expected: str) -> float:
+    import torch
+    model.eval()
+    prefix = "Instruction:\\n" + instruction + "\\nAnswer:\\n"
+    prompt_ids = tokenizer(prefix, return_tensors="pt").input_ids
+    answer_ids = tokenizer(expected, add_special_tokens=False, return_tensors="pt").input_ids
+    tokens = torch.cat([prompt_ids, answer_ids], dim=1)
+    labels = tokens.clone()
+    labels[:, :prompt_ids.size(1)] = -100
+    with torch.no_grad():
+        result = model(input_ids=tokens, labels=labels)
+    return float(result.loss.detach().cpu())
+
 
 def main() -> None:
     from transformers import GPT2Config, GPT2LMHeadModel, PreTrainedTokenizerFast
@@ -36,6 +49,12 @@ def main() -> None:
             n_embd=32, n_head=2, n_layer=1,
             bos_token_id=1, eos_token_id=1, pad_token_id=0))
         model.save_pretrained(model_root)
+        train_prompt = "What is 2 plus 2 ?"
+        train_response = "FINAL ANSWER : 4 1"
+        heldout_prompt = "What is 2 plus 3 ?"
+        heldout_response = "FINAL ANSWER : 5 1"
+        before_train = nll(tokenizer, model, train_prompt, train_response)
+        before_heldout = nll(tokenizer, model, heldout_prompt, heldout_response)
 
         sft = root / "sft.jsonl"
         sft.write_text(json.dumps({
@@ -45,10 +64,14 @@ def main() -> None:
         }) + "\n")
         sft_result = train(TrainingConfig(
             "sft", str(model_root), str(sft),
-            str(root / "sft-output"), steps=1, max_tokens=64),
+            str(root / "sft-output"), steps=8, learning_rate=0.001,
+            max_tokens=64),
             approved=True)
         assert Path(sft_result["adapter_path"]).is_dir()
-        _load(str(model_root), sft_result["adapter_path"])
+        _, sft_model, _ = _load(str(model_root), sft_result["adapter_path"])
+        after_train = nll(tokenizer, sft_model, train_prompt, train_response)
+        after_heldout = nll(tokenizer, sft_model, heldout_prompt, heldout_response)
+        assert sft_result["optimizer_updates_applied"] > 0, "SFT had no gradient updates"
 
         rl = root / "rl.jsonl"
         rl.write_text(json.dumps({
@@ -62,8 +85,25 @@ def main() -> None:
             approved=True)
         assert Path(rl_result["adapter_path"]).is_dir()
         _load(str(model_root), rl_result["adapter_path"])
-        print("SFT+group-relative RL smoke test completed (1 update each).")
-        print("This verifies training execution, not learning quality or model safety.")
+        report = {
+            "model": "random tiny GPT2 synthetic",
+            "train_loss_before": before_train,
+            "train_loss_after": after_train,
+            "heldout_loss_before": before_heldout,
+            "heldout_loss_after": after_heldout,
+            "sft_optimizer_updates": sft_result["optimizer_updates_applied"],
+            "rl_optimizer_updates": rl_result["optimizer_updates_applied"],
+            "rl_mean_rewards": [
+                item["mean_reward"] for item in json.loads(
+                    Path(rl_result["report_path"]).read_text())["training_history"]
+            ],
+            "note": "Actual gradient updates and model reloads only; no evidence of broad generalization."
+        }
+        print(json.dumps(report, indent=2, sort_keys=True))
+        dest = Path(__import__("os").environ.get("TRAINING_VALIDATION_REPORT", ""))
+        if str(dest) not in ("", "."):
+            dest.write_text(json.dumps(report, indent=2))
+        print("Training runtime smoke completed; see quantitative train/holdout losses and update counts.")
 
 
 if __name__ == "__main__":
