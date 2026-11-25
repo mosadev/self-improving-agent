@@ -1,0 +1,70 @@
+name: Real Groq coding repair - fresh holdout
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/run_groq_repair_experiment.py'
+      - '.github/workflows/groq-coding-experiment.yml'
+permissions:
+  contents: read
+concurrency:
+  group: groq-coding-live-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  real-model-coding:
+    # Never expose the paid Groq credential to untrusted pull-request code.
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      LLM_BASE_URL: https://api.groq.com/openai/v1
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      LLM_REQUEST_DELAY_SECONDS: '2.2'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Require real Groq credential, fail closed
+        shell: bash
+        run: |
+          if [ -z "${LLM_API_KEY}" ]; then
+            echo "::error::Missing repository Actions secret LLM_API_KEY; no live experiment was executed"
+            exit 1
+          fi
+          python - <<'PY'
+          import os
+          key = os.environ["LLM_API_KEY"].strip()
+          if not key or any(ch.isspace() for ch in key):
+              raise SystemExit("Configured key is invalid")
+          print("::add-mask::" + key)
+          with open(os.environ["GITHUB_ENV"], "a") as stream:
+              stream.write("LLM_API_KEY=" + key + "\n")
+          PY
+      - name: Install agent and run offline experiment validation
+        run: |
+          python -m pip install -e .
+          python -m unittest discover -s tests -p test_groq_repair_experiment.py -v
+      - name: Pull restricted test image and pin its digest
+        run: |
+          docker pull python:3.11-alpine
+          docker image inspect python:3.11-alpine --format '{{index .RepoDigests 0}}' > /tmp/live-code-image
+      - name: Live Groq dev repair, then frozen candidate comparison on new holdout
+        shell: bash
+        run: |
+          mkdir -p results
+          python scripts/run_groq_repair_experiment.py \
+            --spec agents/examples/live-coding.json \
+            --dataset benchmarks/coding_dev.json \
+            --image "$(cat /tmp/live-code-image)" \
+            --max-attempts 3 \
+            --cases-per-task 12 \
+            --ci-rootful-docker \
+            --output results/groq_coding_live.json
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: groq-coding-live-fresh-holdout
+          path: results/groq_coding_live.json
+          if-no-files-found: ignore
