@@ -56,6 +56,27 @@ agent-factory rollback engineering-checker --approve
 
 Neither changes the repository or model weights. Both update the local active prompt revision only. CLI promotion also requires a reviewed test report matching that candidate revision. **Human approval does not automatically mean the report proves a meaningful improvement**: verify accuracy, baseline, budget, security and safety before promotion. Protected test evaluation requires explicit `--release-check` acknowledgement; do not use that test set for candidate search.
 
+### Model-driven plan–act–observe (experimental)
+
+For an agent spec with `provider: openai-compatible` and a valid model identifier, the model can dynamically request an allowed tool. The runtime validates tool name, exact JSON arguments, and per-task `max_steps`/`max_calls`, sends the tool result back as evidence, and stops once a final answer is produced.
+
+```bash
+# Requires locally configured HTTPS LLM_BASE_URL / LLM_API_KEY.
+# Task provides tool input but no secret. No network execution without --allow-live.
+agent-factory act <agent-id> --task-file examples/calculator_task.json --allow-live
+
+# Compare candidate agent strategies on dev with dynamic tool use:
+agent-factory improve <agent-id> --dataset data/tasks.json \
+  --allow-live --agent-loop --max-candidates 3
+
+# Run a separate protected release check on the candidate:
+agent-factory evaluate <agent-id> --revision <proposed_revision> \
+  --dataset data/tasks.json --split test --release-check \
+  --allow-live --agent-loop
+```
+
+This is a bounded LLM-directed **tool loop**, not open-ended plan generation, general recursive self-modification or autonomous repo editing. Real-provider cost and token limits depend on provider settings. CI uses test doubles and does not invoke remote models.
+
 ### Read-only research and coding tools
 
 ```bash
