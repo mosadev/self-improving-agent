@@ -7,7 +7,7 @@ class ImprovementTests(unittest.TestCase):
         for domain in DOMAINS:
             result=improve(domain)
             self.assertIn(result["selected_prompt"],PROMPTS)
-            self.assertEqual(len(result["test_cases"]),1)
+            self.assertEqual(len(result["test_cases"]),50 if domain == "engineering" else 1)
     def test_mock_reproducible(self): self.assertEqual(evaluate("engineering"),evaluate("engineering"))
     def test_missing_credentials(self):
         with patch.dict(os.environ,{},clear=True):
