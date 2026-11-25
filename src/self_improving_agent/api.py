@@ -70,7 +70,7 @@ class AgentHTTPServer(ThreadingHTTPServer):
 
 class AgentHandler(BaseHTTPRequestHandler):
     server: AgentHTTPServer
-    protocol_version = "HTTP/1.1"
+    protocol_version = "HTTP/1.0"  # Explicitly close unauthenticated POST bodies; no request pipelining
 
     def log_message(self, format: str, *args) -> None:
         # Do not log credentials, prompts, paths or query strings.
