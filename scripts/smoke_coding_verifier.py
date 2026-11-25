@@ -36,8 +36,8 @@ def main() -> None:
     generated = []
     def repair_generator(prompt, feedback, previous):
         generated.append({"feedback": feedback, "previous": previous is not None})
-        return ("def add_two(a,b):\\n    return a - b" if previous is None
-                else "def add_two(a,b):\\n    return a + b")
+        return ("def add_two(a,b):\n    return a - b" if previous is None
+                else "def add_two(a,b):\n    return a + b")
     outcome = repair_task(
         task, repair_generator,
         lambda t,source: evaluate_code(t, source, image=args.image, runner=sandbox),
