@@ -22,6 +22,7 @@ def _atomic_json(path: Path, obj: Any) -> None:
     with tempfile.NamedTemporaryFile("w", dir=path.parent, encoding="utf-8", delete=False) as tmp:
         tmp.write(raw)
         name = tmp.name
+    os.chmod(name, 0o600)
     os.replace(name, path)
 
 class AgentStore:
