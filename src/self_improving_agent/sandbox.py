@@ -103,9 +103,31 @@ def execute_python(
         cid = root / 'container.cid'
         argv[2:2] = ['--cidfile', str(cid)]
         try:
-            proc = runner(argv, capture_output=True, text=True,
-                          timeout=timeout + 3, check=False,
-                          env={"PATH": os.defpath})
+            if runner is subprocess.run:
+                # Fail closed on non-Linux rather than silently removing the
+                # Docker client's host-side stdout/stderr limits.
+                import sys
+                if sys.platform != "linux":
+                    raise SandboxError("Sandbox output limits require Linux")
+                import resource
+                def limit_output():
+                    resource.setrlimit(resource.RLIMIT_FSIZE, (65536, 65536))
+                with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+                    proc = subprocess.run(
+                        argv, stdout=out, stderr=err,
+                        stdin=subprocess.DEVNULL, timeout=timeout + 3,
+                        check=False, preexec_fn=limit_output, env=_docker_env())
+                    out.seek(0)
+                    err.seek(0)
+                    stdout = out.read(8193).decode("utf-8", "replace")
+                    stderr = err.read(2049).decode("utf-8", "replace")
+                    proc.stdout, proc.stderr = stdout, stderr
+            else:
+                # Test doubles only. Never route untrusted production calls
+                # through the uncapped branch.
+                proc = runner(argv, capture_output=True, text=True,
+                              timeout=timeout + 3, check=False,
+                              env=_docker_env())
         except subprocess.TimeoutExpired:
             if runner is subprocess.run and cid.exists():
                 identifier = cid.read_text().strip()
@@ -121,4 +143,13 @@ def execute_python(
             raise SandboxError("Docker unavailable; refusing host execution") from None
         stdout = str(proc.stdout or "")[:8192]
         stderr = str(proc.stderr or "")[:2048]
+        if runner is subprocess.run and cid.exists() and proc.returncode != 0:
+            identifier = cid.read_text().strip()
+            if re.fullmatch(r"[a-f0-9]{12,64}", identifier):
+                try:
+                    subprocess.run(["docker", "rm", "-f", identifier],
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                   env=_docker_env(), timeout=5, check=False)
+                except (OSError, subprocess.TimeoutExpired):
+                    pass
         return SandboxResult(int(proc.returncode), stdout, stderr, False)
